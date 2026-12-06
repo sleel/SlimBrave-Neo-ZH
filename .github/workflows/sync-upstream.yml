@@ -17,6 +17,8 @@ permissions:
 jobs:
   sync-and-build:
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +31,7 @@ jobs:
         run: |
           REF="${{ github.event.inputs.upstream_ref || 'main' }}"
           rc=0
-          python3 build_zh.py --fetch --ref "$REF" --out-dir dist --check --emit-missing missing-policies.json || rc=$?
+          python3 -B build_zh.py --fetch --ref "$REF" --out-dir dist --check --emit-missing missing-policies.json || rc=$?
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
             echo "Build failed with fatal exit code $rc" >&2
             exit "$rc"
@@ -37,14 +39,16 @@ jobs:
           echo "has_missing=$([ "$rc" -eq 2 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Run localization verification tests
-        run: python3 -m unittest discover -s tests -v
+        run: python3 -B -m unittest discover -s tests -v
 
-      - name: Commit updated dist/
+      - name: Commit updated dist/ (excluding __pycache__)
         run: |
-          if [ -n "$(git status --porcelain dist/)" ]; then
+          # 仅精确添加三端脚本产物，避免 __pycache__/*.pyc 污染仓库
+          git rm -rf --ignore-unmatch dist/__pycache__ tests/__pycache__ || true
+          git add dist/SlimBrave-zh.ps1 dist/slimbrave-linux-zh.py dist/slimbrave-mac-zh.py
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add dist/
             git commit -m "chore(sync): rebuild ZH scripts from upstream SlimBrave-Neo"
             git push
           fi

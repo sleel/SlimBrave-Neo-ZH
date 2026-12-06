@@ -3,562 +3,586 @@
     "locale": "zh-CN",
     "language_name": "简体中文",
     "upstream_repo": "https://github.com/ChaoticSi1ence/SlimBrave-Neo",
-    "schema_version": 1,
-    "notes": "Single source of truth (SSOT) for SlimBrave Neo Chinese localization across Windows (PS1), Linux (Python), and macOS (Python). Policies are keyed by stable Chromium/Brave policy key (or Key:NormalizedValue for multi-row keys, where True=1, False=0)."
+    "schema_version": 2,
+    "notes": "SlimBrave Neo 简体中文单一词库（SSOT）。按稳定的 Chromium/Brave 策略 Key（或多值互斥键 Key:NormalizedValue，True=1, False=0）索引，上游更新后可直接复用。"
   },
   "categories": {
-    "Telemetry & Reporting": "遥测与报告",
-    "Privacy & Security": "隐私与安全",
-    "Site Permissions": "网站权限",
-    "Access Controls": "访问控制",
-    "Brave Features": "Brave 内置功能",
-    "Shields & Content Protection": "盾牌与内容保护",
-    "Performance & Bloat": "性能与精简"
+    "Telemetry & Reporting": "数据收集与遥测",
+    "Privacy & Security": "隐私与安全加固",
+    "Site Permissions": "网站权限默认策略",
+    "Access Controls": "访问限制与家长控制",
+    "Brave Features": "Brave 内置功能精简",
+    "Shields & Content Protection": "盾牌与内容拦截",
+    "Performance & Bloat": "性能优化与去冗余"
   },
   "choices": {
-    "Not managed": "不管理",
-    "Allow": "允许",
-    "Ask": "询问",
-    "Block": "阻止"
+    "Not managed": "默认（不管）",
+    "Allow": "一律允许",
+    "Ask": "每次询问",
+    "Block": "一律禁止"
   },
   "dns_modes": {
-    "unmanaged": "不管理",
+    "unmanaged": "默认（不管）",
     "automatic": "自动 (auto)",
     "off": "关闭 (off)",
-    "secure": "安全 (secure)",
+    "secure": "安全加密 (secure)",
     "custom": "自定义 (custom)"
   },
   "presets": {
     "Maximum Privacy Preset": {
-      "name": "极致隐私预设",
-      "blurb": "启用几乎所有隐私强化策略，可能会牺牲部分日常便利性。"
+      "name": "极致隐私方案",
+      "blurb": "拉满隐私与防追踪策略，部分日常便利功能可能会受限。"
     },
     "Balanced Privacy Preset": {
-      "name": "均衡隐私预设",
-      "blurb": "强力隐私保护，同时保留大多数人需要的日常便利功能。"
+      "name": "均衡推荐方案",
+      "blurb": "兼顾强隐私与顺手体验，适合绝大多数日常主力使用。"
     },
     "Performance Focused Preset": {
-      "name": "性能精简预设",
-      "blurb": "聚焦提速与去臃肿，不采用极端隐私限制。"
+      "name": "轻量提速方案",
+      "blurb": "重点清理冗余组件和后台开销，不做极端隐私限制。"
     },
     "Developer Preset": {
-      "name": "开发者预设",
-      "blurb": "关闭遥测与冗余组件，保留开发者工具和网络调试能力。"
+      "name": "开发者专用方案",
+      "blurb": "关闭遥测与多余功能，完整保留 F12 调试与网络开发能力。"
     },
     "Strict Parental Controls Preset": {
-      "name": "严格家长控制预设",
-      "blurb": "高度锁定：强制安全过滤、禁用无痕模式与所有扩展。"
+      "name": "严格家长控制方案",
+      "blurb": "高度锁定：强制安全搜索、禁止无痕模式、屏蔽所有扩展。"
     },
     "Brave Origin Preset": {
-      "name": "Brave Origin 预设",
-      "blurb": "复刻 Brave Origin 官方精简版所强制执行的策略组合。"
+      "name": "Brave Origin 精简方案",
+      "blurb": "复刻官方精简版 Brave Origin 的策略组合，专注去臃肿。"
     }
   },
   "policies": {
     "MetricsReportingEnabled": {
-      "name": "禁用指标与崩溃报告",
-      "desc": "阻止 Brave 上传崩溃报告：锁定关闭“自动发送诊断报告”，隐藏崩溃后的上传提示，并屏蔽 brave://crashes 上的“立即发送”。Beta 与 Nightly 默认开启；Release 首次欢迎页也会默认勾选。P3A 与使用统计 ping 由单独条目控制。"
+      "name": "关闭崩溃与诊断报告",
+      "desc": "阻止 Brave 自动上传崩溃和诊断日志，并隐藏崩溃后的发送提示。Beta/Nightly 默认开启，正式版首次欢迎页也默认勾选；P3A 与活跃统计由下方独立条目控制。"
     },
     "UrlKeyedAnonymizedDataCollectionEnabled": {
-      "name": "禁用 URL 匿名数据收集",
-      "desc": "锁定关闭“改进搜索和浏览体验”（基于 URL 的匿名数据收集）。Brave 默认已关闭此项；其唯一开关位于隐藏的隐私指南（brave://settings/privacy/guide），设置任意策略后该入口会隐藏。此项也会覆盖此前在其中开启的授权。"
+      "name": "禁止上传访问网址数据",
+      "desc": "锁定关闭“改进搜索和浏览体验”，不再向云端回传匿名网址数据。Brave 默认已关，此项可防止旧配置残留授权生效。"
     },
     "AccessibilityImageLabelsEnabled": {
-      "name": "禁用 Google 图像描述",
-      "desc": "Brave 默认已关闭 Google 图像描述且不再提供开启入口。但旧版配置中若曾同意过，运行屏幕阅读器时仍会将无标签图片发送给 Google；启用此策略可彻底关闭并锁定。"
+      "name": "关闭 Google 图像识别描述",
+      "desc": "禁止屏幕阅读器将无标签图片发给 Google 识别文字描述。Brave 新版默认已关，此项用于彻底锁定并清理旧配置的授权。"
     },
     "BraveP3AEnabled": {
-      "name": "禁用 P3A 产品分析",
-      "desc": "禁用 P3A（隐私保护产品分析），即 Brave 的匿名产品使用遥测功能。"
+      "name": "关闭 P3A 使用统计",
+      "desc": "关闭 Brave 的 P3A 匿名产品使用情况统计，不再上报日常使用习惯。"
     },
     "BraveStatsPingEnabled": {
-      "name": "禁用每日活跃统计 Ping",
-      "desc": "停止用于统计 Brave 活跃用户数的每日使用 Ping，以及其中附带的搜索引擎使用计数和推广码检查。若未同时禁用 P3A 分析，P3A 仍会单独发送一份搜索计数。"
+      "name": "关闭每日活跃统计",
+      "desc": "停止每天向 Brave 服务器报活、上报搜索引擎使用次数和推广码检查。建议与“关闭 P3A 使用统计”同时勾选。"
     },
     "ChromeVariations:1": {
-      "name": "限制云端实验仅限关键修复",
-      "desc": "将 Brave 远程配置种子（Griffin）限制为仅接收关键修复实验，这会同时关闭仅靠远程下发启用的特性：WebGL/WebGPU 指纹伪装、图片元数据剥离（两者可在 brave://flags 手动恢复）以及 Google 登录修复。重启后生效。与“完全禁用云端实验”互斥。"
+      "name": "云端实验仅限关键修复",
+      "desc": "只允许 Brave 远程种子 (Griffin) 下发关键修复，忽略普通功能实验。注意：依赖远程开启的 WebGL 指纹伪装、图片去元数据和 Google 登录修复也会失效（前两项可在 brave://flags 手动打开）。重启生效，与“彻底关闭云端实验”互斥。"
     },
     "ChromeVariations:2": {
-      "name": "完全禁用云端实验 / Griffin",
-      "desc": "拒绝所有 Griffin 云端实验（含关键修复），仅靠远程种子启用的特性将保持关闭：WebGL/WebGPU 指纹伪装、图片元数据剥离及 Google 登录修复。种子文件本身仍会下载。重启后生效。与“限制云端实验仅限关键修复”互斥。"
+      "name": "彻底关闭云端实验 (Griffin)",
+      "desc": "拒绝所有远程功能实验（含关键修复），但种子文件仍会下载。注意：WebGL 指纹伪装、图片去元数据和 Google 登录修复会随之关闭。重启生效，与“云端实验仅限关键修复”互斥。"
     },
     "SpellCheckServiceEnabled": {
-      "name": "禁用增强型在线拼写检查",
-      "desc": "锁定关闭会将表单输入发送到 Google 的增强型拼写检查。Brave 默认已关闭且无界面开关；本地离线拼写检查仍可正常使用。与“禁用拼写检查”互斥（后者会完全关闭拼写检查并使本项无效）。"
+      "name": "关闭在线拼写检查",
+      "desc": "锁定关闭会把输入框文字发往 Google 的增强拼写检查，本地离线拼写检查不受影响。与“关闭全部拼写检查”互斥。"
     },
     "SafeBrowsingProtectionLevel:0": {
-      "name": "禁用安全浏览（降低安全性）",
-      "desc": "完全关闭安全浏览。Brave 会通过自有服务器代理查询，Google 原本也无法得知请求来源；关闭它几乎不增加隐私，却会失去钓鱼与恶意软件警告页面。所有预设均不包含此项。与“锁定开启安全浏览”互斥。"
+      "name": "关闭安全浏览防护（不推荐）",
+      "desc": "彻底关闭钓鱼网站和恶意下载拦截，会明显降低安全性。Brave 本身已通过自有服务器中转查询，Google 拿不到你的真实身份，关闭几乎不增加隐私。所有预设均未勾选，与“锁定开启安全浏览”互斥。"
     },
     "AutofillAddressEnabled": {
-      "name": "禁用地址自动填充",
-      "desc": "阻止 Brave 在网页表单中保存和自动填充地址及其他联系信息。Chromium 已弃用此策略（brave://policy 会标注为 Deprecated），但 Brave 目前仍会执行；其替代策略 AutofillSettings 尚未在 Brave 中生效。"
+      "name": "关闭地址自动填充",
+      "desc": "不再保存或自动填写收货地址、手机号等表单信息。Chromium 已将该策略标为过时，但 Brave 目前依然正常生效。"
     },
     "AutofillCreditCardEnabled": {
-      "name": "禁用信用卡自动填充",
-      "desc": "阻止 Brave 在网页表单中保存和自动填充信用卡号。Chromium 已弃用此策略（brave://policy 会标注为 Deprecated），但 Brave 目前仍会执行；其替代策略 AutofillSettings 尚未在 Brave 中生效。"
+      "name": "关闭银行卡自动填充",
+      "desc": "不再保存或自动填写银行卡与信用卡信息。Chromium 已将该策略标为过时，但 Brave 目前依然正常生效。"
     },
     "PasswordManagerEnabled": {
-      "name": "禁用内置密码管理器",
-      "desc": "停止内置密码管理器提示保存或生成密码。此前已保存的密码仍可自动填充。如果你使用独立的第三方密码管理器，建议开启此项。"
+      "name": "关闭内置密码管理器",
+      "desc": "不再提示保存或自动生成密码，此前已保存的密码仍可自动填充。使用 Bitwarden、1Password、KeePass 等第三方密码管理器时推荐开启。"
     },
     "PasswordLeakDetectionEnabled": {
-      "name": "禁用密码泄露检测",
-      "desc": "锁定关闭登录网站或编辑已保存密码时触发的在线泄露库比对检查。Brave 默认已关闭，此策略用于锁定保持关闭。"
+      "name": "关闭密码泄露在线检测",
+      "desc": "锁定关闭登录或修改已保存密码时的云端泄露库比对。Brave 默认已关，开启可防止被误打开。"
     },
     "BrowserSignin": {
-      "name": "禁用浏览器 Google 登录",
-      "desc": "Brave 本身不含 Google 浏览器账号登录；此策略用于锁定关闭“允许扩展使用 Google 登录”（brave://settings/extensions），与 Brave 默认一致。扩展仍可通过 chrome.identity 打开 Google 登录弹窗。不影响 Brave 账号。重启后生效。"
+      "name": "禁止扩展使用 Google 登录",
+      "desc": "锁定关闭“允许扩展使用 Google 登录”，与 Brave 默认一致。扩展仍可自行弹窗授权，且不影响 Brave 账号。重启生效。"
     },
     "BraveGlobalPrivacyControlEnabled": {
-      "name": "启用全球隐私控制 (GPC)",
-      "desc": "Brave 默认在每次请求中发送 GPC 信号（要求网站不要出售或共享你的数据）且无手动开关；此策略可确保即使在“仅拦截广告模式”（仅英文界面提供）下仍保持开启，且在关闭盾牌的网站上依然生效。"
+      "name": "强制发送“勿出售数据”信号 (GPC)",
+      "desc": "锁定在每次网页请求中发送全球隐私控制信号，告知网站不要出售或共享你的数据。Brave 默认已开，此项可防止在特殊模式下被关闭。"
     },
     "BraveDeAmpEnabled": {
-      "name": "启用 De-AMP（跳过 AMP 页面）",
-      "desc": "保持 De-AMP 开启：自动跳过 Google AMP 代理页并直达发布者原网页。Brave 默认开启；此策略锁定设置开关，并防止“仅拦截广告模式”将其关闭。"
+      "name": "强制跳过 Google AMP 页面",
+      "desc": "锁定开启 De-AMP，访问搜索结果时自动跳过 Google AMP 代理页，直达原网站。Brave 默认已开，此项防止被关闭。"
     },
     "BraveDebouncingEnabled": {
-      "name": "启用防跳链重定向 (Debouncing)",
-      "desc": "保持防跳链开启：自动跳过已知的追踪中转跳转，直接访问最终目标 URL。Brave 默认开启；此策略锁定设置开关，并防止“仅拦截广告模式”将其关闭。"
+      "name": "强制跳过追踪中转链接",
+      "desc": "锁定开启防跳链 (Debouncing)，自动绕过已知的追踪跳转网址，直接打开最终目标页。Brave 默认已开，此项防止被关闭。"
     },
     "BraveTrackingQueryParametersFilteringEnabled": {
-      "name": "剥离网址追踪参数",
-      "desc": "Brave 默认自动移除 URL 中的已知追踪参数（如 fbclid、gclid、mc_eid 等）且无手动开关；此策略可确保即使开启“仅拦截广告模式”也保持剥离。需保持盾牌开启。"
+      "name": "自动清理网址追踪参数",
+      "desc": "自动去掉网址末尾的 fbclid、gclid、mc_eid 等追踪后缀。Brave 默认已开，需保持盾牌开启才能生效。"
     },
     "BraveReduceLanguageEnabled": {
-      "name": "减少语言指纹暴露",
-      "desc": "Brave 默认开启，此策略用于锁定开关。仅在 Accept-Language 请求头中向网站发送你的首选语言，并在 Windows、macOS 及部分 Linux 发行版上仅暴露标准字体列表。需开启盾牌与指纹保护。"
+      "name": "减少语言与字体指纹暴露",
+      "desc": "只向网站报告你的首选语言并收敛系统字体列表，降低被追踪识别的概率。Brave 默认已开，需开启盾牌和指纹保护。"
     },
     "WebRtcIPHandling": {
       "name": "防止 WebRTC 泄露真实 IP",
-      "desc": "将 WebRTC 限制为仅使用代理连接，防止音视频通话在开启 VPN 或代理时暴露你的真实 IP 地址。"
+      "desc": "限制音视频通话等 WebRTC 连接仅走代理通道，避免开启 VPN 或代理时暴露本机真实 IP。"
     },
     "QuicAllowed": {
-      "name": "禁用 QUIC (HTTP/3) 协议",
-      "desc": "禁用网页请求的 QUIC（HTTP/3），强制回退至 TCP（HTTP/2 或 HTTP/1.1）。适用于无法审计 QUIC 流量的防火墙或过滤环境；可能略微降低部分 Google 站点加载速度。WebRTC 通话和 WebTransport 仍使用 UDP。"
+      "name": "关闭 QUIC (HTTP/3) 协议",
+      "desc": "网页请求强制改用传统 TCP (HTTP/2 或 1.1)，适合不支持 QUIC 的防火墙或网络环境。可能会让部分 Google 站点略慢，不影响音视频通话。"
     },
     "NetworkPredictionOptions": {
-      "name": "禁用网络预加载（预取）",
-      "desc": "阻止 Brave 根据网站的推测规则或预渲染提示提前加载网页，并停止预连接搜索引擎。Brave 默认已采用此行为；此策略用于锁定，防止被同步或扩展改回。"
+      "name": "关闭网页预加载",
+      "desc": "禁止浏览器提前拉取你还没点击的链接页面，也不预先连接搜索引擎，减少多余网络请求。Brave 默认已关，此项用于锁定。"
     },
     "BlockThirdPartyCookies": {
-      "name": "阻止第三方 Cookie",
-      "desc": "Brave 默认阻止第三方 Cookie；此策略将其锁定，防止在盾牌全局设置中切回“允许所有 Cookie”或被扩展、同步及“仅拦截广告模式”关闭。针对单个网站的盾牌例外（如修复嵌入登录）依然有效。"
+      "name": "锁定阻止第三方 Cookie",
+      "desc": "锁定全局拦截跨站追踪 Cookie，防止被扩展、同步或误操作改成“全部允许”。针对个别网站（如嵌入登录）的盾牌例外仍可正常使用。"
     },
     "PaymentMethodQueryEnabled": {
-      "name": "阻止网站探测支付方式",
-      "desc": "防止网站探知你是否保存了支付方式：使 canMakePayment() 恒返回 yes、hasEnrolledInstrument() 恒返回 no，从而不泄露任何真实状态。"
+      "name": "禁止网站探测支付方式",
+      "desc": "阻止网页通过接口探知你浏览器里是否绑定了支付方式，避免暴露额外隐私信息。"
     },
     "RemoteDebuggingAllowed": {
-      "name": "禁止远程调试接口",
-      "desc": "屏蔽远程调试端口与管道，防止自动化工具操控浏览器并读取你的 Cookie 与登录会话。“禁用开发者工具”不包含此项。会导致 Puppeteer、Playwright 及 brave://inspect 远程调试开关不可用。无需重启即生效。"
+      "name": "禁止远程调试控制",
+      "desc": "关闭远程调试端口，防止外部脚本或恶意程序暗中接管浏览器、读取 Cookie 和登录态。注意：会让 Puppeteer、Playwright 等自动化工具失效，立即生效。"
     },
     "BasicAuthOverHttpEnabled": {
-      "name": "基础认证 (Basic Auth) 强制使用 HTTPS",
-      "desc": "拒绝在明文 HTTP 连接上使用 HTTP Basic 认证，确保账号密码不会以明文传输。会导致仅支持 HTTP 的老旧路由器、打印机后台及明文 HTTP 代理认证无法登录。"
+      "name": "禁止明文 HTTP 账号认证",
+      "desc": "拒绝在未加密的普通 HTTP 网页上使用 Basic 认证，防止账号密码裸奔。注意：仅支持 HTTP 的老旧路由器、打印机或内网管理后台将无法登录。"
     },
     "LocalNetworkAccessBlockedForUrls": {
-      "name": "阻止公网访问本地局域网",
-      "desc": "禁止公网网站访问你局域网中的设备（路由器、NAS、打印机、智能家居中枢）或本机服务，且不弹窗、不允许单站例外（默认情况下 Brave 会询问）。直接从局域网地址打开的页面不受影响。会影响需配对本地设备或助手程序的网页应用。"
+      "name": "禁止公网网页访问局域网",
+      "desc": "彻底阻止外网页面探测或连接你的路由器、NAS、打印机和本机服务，且不弹窗。直接打开局域网地址不受影响，但依赖本地助手程序的网页应用会失效。"
     },
     "XSLTEnabled": {
-      "name": "禁用 XSLT 引擎",
-      "desc": "关闭旧版 XML 转换引擎 XSLT（XSLTProcessor 与 xml-stylesheet），这是 Chromium 正在移除的攻击面；即使网站主动申请启用也会保持关闭。依赖 XSLT 样式的 XML（如部分 RSS 源和站点地图）将显示为无样式。重启后完全生效。"
+      "name": "关闭老旧 XSLT 网页解析",
+      "desc": "停用存在安全隐患的传统 XML 转换引擎，减少浏览器受攻击面。极少数依赖 XSLT 排版的 RSS 源或站点地图会显示为纯文本，重启后完全生效。"
     },
     "DefaultJavaScriptOptimizerSetting": {
-      "name": "禁用 JavaScript JIT 优化（安全加固）",
-      "desc": "在网页上关闭 V8 优化编译器（TurboFan、Maglev），Brave 表示这能显著提高抗攻击能力。网站与 WebAssembly 仍可运行，但重脚本页面和 Web 应用会变慢，且不支持单站例外。对修改后新打开的标签页生效。"
+      "name": "关闭 JS 性能加速（防攻击加固）",
+      "desc": "关闭 V8 引擎的 JIT 编译优化以提升防漏洞攻击能力，但无单站例外。重脚本网页（在线文档、AI 聊天、复杂后台）会明显变慢，对新开标签页生效。"
     },
     "ExternalProtocolDialogShowAlwaysOpenCheckbox": {
-      "name": "移除外部应用启动提示的“始终允许”",
-      "desc": "从网站唤起外部应用前的确认弹窗中移除“始终允许”复选框，使每次跳转（如 mailto:、Zoom、Teams、Steam、ms-* 链接）都需手动点击确认。此前已设为始终打开的应用不受影响。"
+      "name": "唤起外部软件时每次都需确认",
+      "desc": "隐藏弹窗里的“始终允许”勾选项，点击 mailto、Zoom、Steam、网盘等链接唤起客户端前都必须手动确认。此前已记住的软件不受影响。"
     },
     "SitePerProcess": {
-      "name": "强制为每个网站启用站点隔离",
-      "desc": "确保每个网站运行在独立进程中（Brave 桌面版默认如此），并阻止通过 brave://flags#site-isolation-trial-opt-out 或 --disable-site-isolation-trials 将其关闭。重启后生效。"
+      "name": "强制每个网站独立进程隔离",
+      "desc": "锁定开启站点隔离，防止恶意网页跨站窃取其他标签页内存数据，并禁止启动参数将其关闭。Brave 桌面版默认已开，重启生效。"
     },
     "OriginKeyedProcessesEnabled": {
-      "name": "为不同子域名启用独立进程隔离",
-      "desc": "将每个源（例如 mail.example.com 与 docs.example.com）隔离在各自进程中，而非按主域名共享，以更强力地防御子域名间的 Spectre 类侧信道泄露。会增加进程数与内存占用。重启后生效，但可被 brave://flags 覆盖。"
+      "name": "不同子域名也拆分独立进程",
+      "desc": "将 mail.example.com 与 docs.example.com 等子域名也各自隔离到独立进程，防御更强但会明显增加内存占用。重启生效，可被 brave://flags 覆盖。"
     },
     "DynamicCodeSettings": {
-      "name": "阻止浏览器主进程生成动态代码 (ACG)",
-      "desc": "禁止 Brave 主进程创建或修改可执行内存（任意代码防护 ACG），可有效阻断进程注入的 Shellcode 与代码挂钩。部分向浏览器注入 DLL 的杀毒软件、打印机驱动或输入法可能异常或导致崩溃，如遇问题请取消勾选。"
+      "name": "开启防代码注入保护 (ACG)",
+      "desc": "禁止 Brave 主进程动态生成或篡改可执行内存，可有效拦截恶意注入和挂钩（仅 Windows 有效）。若第三方输入法、杀软或打印驱动导致闪退，请取消勾选。"
     },
     "DefaultNotificationsSetting": {
       "name": "网页桌面通知",
-      "desc": "设置网站桌面通知的默认策略。“阻止”会禁止所有网站请求或弹出通知；“允许”则全部放行，二者均会覆盖你的单站设置。“不管理”保留 Brave 默认询问（托管策略下的“询问”会导致任何通知都无法送达）。"
+      "desc": "控制网站推送桌面弹窗通知的默认行为。“一律禁止”彻底清净；“默认（不管）”保留正常询问弹窗。注意：非默认选项会覆盖你之前的单站设置。"
     },
     "DefaultGeolocationSetting": {
-      "name": "地理位置权限",
-      "desc": "设置网站读取物理位置的默认策略。“阻止”会直接隐藏提示（地图与外卖网站需手动输入地址）；“询问”每次都会弹窗且不记住选择。任意非“不管理”选项都会覆盖单站设置。"
+      "name": "获取地理位置权限",
+      "desc": "控制网站读取你所在位置的默认行为。“一律禁止”后地图、外卖等网站需手动输入地址；“每次询问”则不记住选择。非默认选项会覆盖单站设置。"
     },
     "DefaultSensorsSetting": {
       "name": "运动与方向传感器",
-      "desc": "运动与方向传感器常被用于设备指纹追踪，Brave 默认已阻止。“阻止”会锁定该行为，设置页与已有单站例外都无法放行；选择“询问”或“允许”则会放宽默认保护。"
+      "desc": "设备传感器常被用于指纹追踪，Brave 默认已禁止。“一律禁止”会彻底锁死且无法单独放行；选“每次询问”或“一律允许”则会放宽保护。"
     },
     "DefaultWebUsbGuardSetting": {
-      "name": "WebUSB 设备访问",
-      "desc": "设置网站访问 USB 设备的默认策略。“阻止”会移除提示，导致网页版硬件钱包（Ledger、Trezor）和在线固件刷写工具不可用；“询问”保留弹窗。Chromium 此项不提供“允许”。"
+      "name": "USB 设备直连权限 (WebUSB)",
+      "desc": "控制网页直接访问 USB 硬件的默认行为。“一律禁止”会影响网页版硬件钱包（Ledger/Trezor）和在线刷机工具；Chromium 此项无“一律允许”。"
     },
     "DefaultSerialGuardSetting": {
-      "name": "Web Serial 串口访问",
-      "desc": "设置网站打开串口的默认策略。“阻止”会移除提示，导致网页端单片机烧录与硬件调试工具不可用；“询问”保留弹窗。Chromium 此项不提供“允许”。"
+      "name": "串口设备访问权限 (Web Serial)",
+      "desc": "控制网页打开计算机串口的默认行为。“一律禁止”会影响网页端单片机烧录与硬件调试工具；Chromium 此项无“一律允许”。"
     },
     "DefaultWebHidGuardSetting": {
-      "name": "WebHID 人机接口设备访问",
-      "desc": "设置网站访问 HID 设备的默认策略。“阻止”会移除提示，断开 Brave 钱包对 Ledger 硬件钱包的连接，并可能影响依赖 WebHID（非 WebAuthn）的安全密钥与手柄配置工具。Chromium 此项不提供“允许”。"
+      "name": "外设硬件访问权限 (WebHID)",
+      "desc": "控制网页访问手柄、键盘、安全密钥等 HID 外设的默认行为。“一律禁止”会影响网页版外设驱动配置及部分硬件钱包连接；Chromium 此项无“一律允许”。"
     },
     "DefaultLocalFontsSetting": {
-      "name": "本地字体枚举权限",
-      "desc": "设置网站查询本机已安装字体列表的默认策略——这是盾牌字体保护未能覆盖的强指纹特征。除在线设计工具外，“阻止”很少影响正常浏览。Chromium 此项不提供“允许”。"
+      "name": "读取本机字体列表权限",
+      "desc": "阻止网站枚举你电脑安装的全部字体，这是盾牌无法完全遮蔽的高危指纹特征。除了少数在线设计工具外，“一律禁止”几乎无副作用。"
     },
     "DefaultWindowManagementSetting": {
-      "name": "多屏幕窗口管理权限",
-      "desc": "设置网站读取多显示器布局及在指定屏幕放置窗口的默认策略。“阻止”会影响部分网页应用的全屏演示模式。Chromium 此项不提供“允许”。"
+      "name": "多显示器窗口管理权限",
+      "desc": "控制网页读取你的多屏布局并在指定屏幕弹窗的权限。“一律禁止”仅影响极少数网页应用的多屏演示功能。"
     },
     "DefaultClipboardSetting": {
-      "name": "剪贴板读取权限",
-      "desc": "设置网站在你未执行粘贴时主动读取剪贴板的默认策略。“阻止”会移除提示并使网页内置“粘贴”按钮失效；“询问”保留弹窗。二者均覆盖既有单站允许。Ctrl+V 与复制按钮仍正常。Chromium 此项不提供“允许”。"
+      "name": "网页读取剪贴板权限",
+      "desc": "控制网页在你未按粘贴键时主动读取剪贴板的行为。“一律禁止”会让部分网页内置的“粘贴”按钮失效，但键盘 Ctrl+V 和复制功能完全不受影响。"
     },
     "AudioCaptureAllowed": {
-      "name": "全局禁止麦克风访问",
-      "desc": "禁止所有网站和扩展使用麦克风或任何音频输入设备且不弹窗，已设置的单站“允许”也会失效。会导致网页会议（Meet、Zoom、Teams、Discord、Brave Talk）、语音消息和语音听写不可用。"
+      "name": "全局禁止使用麦克风",
+      "desc": "一刀切禁止所有网页和扩展调用麦克风，不弹窗且无视单站白名单。会导致网页会议（腾讯会议、Zoom、Teams、Discord）和语音输入完全不可用。"
     },
     "VideoCaptureAllowed": {
-      "name": "全局禁止摄像头访问",
-      "desc": "禁止所有网站和扩展使用摄像头或任何视频输入设备且不弹窗，已设置的单站“允许”也会失效。会导致网页视频通话、摄像头人脸核验及网页二维码扫描不可用。"
+      "name": "全局禁止使用摄像头",
+      "desc": "一刀切禁止所有网页和扩展调用摄像头，不弹窗且无视单站白名单。会导致网页视频通话、人脸核验和网页扫码完全不可用。"
     },
     "ForceGoogleSafeSearch": {
       "name": "强制开启 Google 安全搜索",
-      "desc": "为所有 Google 搜索强制启用安全搜索过滤，主要用于家长控制场景。"
+      "desc": "所有 Google 搜索强制过滤成人和敏感内容且无法关闭，适合家长控制或公共电脑。"
     },
     "ForceYouTubeRestrict": {
       "name": "强制开启 YouTube 严格受限模式",
-      "desc": "在 youtube.com 及其国家域名（含其他网站嵌入的视频）上强制开启严格受限模式，用户无法关闭。大量视频将不可播放且评论区会被隐藏。通过 youtube-nocookie.com 嵌入的视频不受限制。"
+      "desc": "在 YouTube 及嵌入视频中强制开启最严格的内容过滤并隐藏评论区，大量视频将被屏蔽。适合家长控制场景。"
     },
     "SafeBrowsingProtectionLevel:1": {
-      "name": "锁定开启安全浏览（标准保护）",
-      "desc": "将安全浏览锁定为“标准保护”，禁止在 brave://settings/security 中切为“无保护”。查询照常经由 Brave 代理。与“禁用安全浏览”互斥。"
+      "name": "锁定开启安全浏览（标准防护）",
+      "desc": "将安全浏览锁定在标准防护档位，防止他人在设置里关闭钓鱼与恶意软件警告。查询仍经由 Brave 代理，与“关闭安全浏览防护”互斥。"
     },
     "DisableSafeBrowsingProceedAnyway": {
-      "name": "禁止绕过安全浏览警告",
-      "desc": "移除恶意软件与钓鱼警告页中的“仍然访问”选项，被标记的网站（含误报）将完全无法打开。不影响证书警告或下载警告。若安全浏览已关闭则本项无效，可配合“锁定开启安全浏览”使用。"
+      "name": "禁止强行访问危险网站",
+      "desc": "移除钓鱼和恶意网站警告页中的“仍然继续”按钮，被拦截的网址（含误报）彻底无法打开。需配合安全浏览开启使用，适合防老人或儿童误点。"
     },
     "SSLErrorOverrideAllowed": {
-      "name": "禁止绕过 HTTPS 证书警告",
-      "desc": "从证书错误页移除“继续前往”链接及键盘暗码绕过，证书无效、过期或自签名的站点将完全无法打开。会导致使用自签名证书的路由器、NAS、打印机后台及本地开发服务器无法访问。"
+      "name": "禁止跳过 HTTPS 证书警告",
+      "desc": "移除证书过期、无效或自签名页面的“继续前往”入口。注意：使用自签名证书的路由器、NAS、打印机和本地开发服务将完全打不开。"
     },
     "BrowserGuestModeEnabled": {
-      "name": "禁用访客模式",
-      "desc": "移除不保存历史且不加载个人配置扩展的访客浏览窗口。“禁用无痕模式”不会移除访客模式。托管策略在访客窗口中同样生效。"
+      "name": "关闭访客模式",
+      "desc": "移除临时访客浏览窗口，防止通过访客模式绕过个人配置和扩展。“关闭无痕模式”不包含访客模式。"
     },
     "AllowDeletingBrowserHistory": {
-      "name": "禁止删除浏览与下载历史",
-      "desc": "阻止在历史记录、下载记录或清除浏览数据中删除历史，退出时清除功能也会保留历史。但 brave://settings/privacy 中的“本地历史保留期限”仍可设为最短一天自动过期，SlimBrave 无法锁定该项。"
+      "name": "禁止清除浏览与下载记录",
+      "desc": "阻止手动删除历史记录、下载记录，退出时自动清理也会保留记录。注意：隐私设置里的“本地历史保留天数”仍可能按天过期，无法被此策略锁定。"
     },
     "ExtensionInstallBlocklist": {
-      "name": "禁止安装并停用全部扩展",
-      "desc": "禁止安装任何新扩展，并停用所有已安装扩展。适合锁定终端或家长控制场景——防止通过代理/VPN 扩展绕过 DNS 过滤。"
+      "name": "禁止安装并停用所有扩展",
+      "desc": "彻底封禁全部扩展安装并停用现有扩展，防止通过代理/VPN 扩展绕过上网限制。仅适合家长控制或公用锁定终端。"
     },
     "BlockExternalExtensions": {
-      "name": "阻止外部静默侧载扩展",
-      "desc": "阻止其他程序通过 Windows 注册表或外部落盘文件静默注入扩展（捆绑软件常用手段），并在下次启动时移除已通过该途径添加的扩展（即使你曾同意）。你自己主动安装的扩展不受影响。"
+      "name": "禁止其他软件偷偷塞入扩展",
+      "desc": "阻止第三方安装器通过注册表或外部目录静默注入扩展，并在下次启动时清理此类扩展。你在商店或手动安装的扩展完全不受影响。"
     },
     "ExtensionInstallTypeBlocklist": {
-      "name": "阻止命令行加载扩展 (--load-extension)",
-      "desc": "忽略通过 --load-extension 参数传入的扩展（恶意软件常篡改快捷方式借此植入扩展）。Google Chrome 默认忽略该参数，而 Brave 默认允许除非启用此策略。--disable-extensions-except 仍可加载。会影响依赖该参数的快捷方式和测试工具。需重启生效。"
+      "name": "禁止启动参数强行加载扩展",
+      "desc": "忽略通过 --load-extension 参数传入的扩展，防止流氓软件篡改桌面快捷方式强塞插件。会影响依赖该参数的测试脚本，重启生效。"
     },
     "IncognitoModeAvailability:1": {
-      "name": "禁用无痕模式",
-      "desc": "彻底移除隐私浏览功能，无法再打开无痕窗口。与“强制全程无痕模式”互斥。"
+      "name": "关闭无痕模式",
+      "desc": "彻底移除隐私无痕浏览窗口，适合家长控制或审计环境。与“强制全程无痕模式”互斥。"
     },
     "IncognitoModeAvailability:2": {
       "name": "强制全程无痕模式",
-      "desc": "所有窗口均以无痕模式打开：不保存历史，登录态和多数扩展不会持久化。Tor 窗口、Leo 与 Brave Rewards 也会随之消失，Brave 钱包除非允许在隐私窗口运行否则同样停用。与“禁用无痕模式”互斥。"
+      "desc": "所有窗口一律以无痕模式打开：不留历史、不保存登录态、多数扩展停用，Tor/Leo/奖励也会消失。与“关闭无痕模式”互斥。"
     },
     "BraveRewardsDisabled": {
-      "name": "禁用 Brave Rewards（奖励与广告）",
-      "desc": "移除 Brave Rewards 并关闭 Brave 广告服务，不再显示新标签页赞助壁纸或通知广告。Brave Search 搜索结果广告不受影响；除非同时启用限制/禁用云端实验，后台仍会匿名拉取广告加密密钥。"
+      "name": "关闭 Brave 奖励与赞助广告",
+      "desc": "彻底隐藏 Brave Rewards 图标，关闭新标签页赞助壁纸和弹窗广告。Brave 搜索结果页广告不受影响。"
     },
     "BraveWalletDisabled": {
-      "name": "禁用 Brave 钱包",
-      "desc": "禁用内置加密货币钱包并隐藏其全部界面入口。"
+      "name": "关闭内置加密货币钱包",
+      "desc": "关闭 Brave Wallet 钱包功能，并从工具栏和设置里隐藏全部入口。"
     },
     "BraveVPNDisabled": {
-      "name": "禁用 Brave VPN（Linux 版无效）",
-      "desc": "移除 Brave VPN 功能及其推广提示。Linux 版本身不包含 VPN，因此该策略在 Linux 上无效果。"
+      "name": "关闭 Brave VPN（仅 Win/Mac）",
+      "desc": "移除付费 Brave VPN 入口及其推广提示。Linux 版本身没有 VPN，勾选无效果。"
     },
     "BraveAIChatEnabled": {
-      "name": "禁用 Brave AI 聊天 (Leo)",
-      "desc": "禁用内置 AI 助手 Leo，并将其从侧边栏和地址栏移除。Brave 仍会下载 Leo 的 WebMCP 工具脚本组件，但在 Leo 关闭期间不会被调用。"
+      "name": "关闭 Leo AI 助手",
+      "desc": "关闭内置 AI 聊天助手 Leo，并将其从侧边栏和地址栏中彻底隐藏。"
     },
     "BraveLocalAIEnabled": {
-      "name": "禁用本地 AI 模型（Brave 1.94+，正式版默认关闭）",
-      "desc": "阻止 Brave 下载和运行端侧 AI 模型，并禁止对浏览历史建立 AI 索引；仅禁用 Leo 无法覆盖此项。Release 默认关闭（Nightly/Beta 默认开启），此策略可防止未来被自动或误开启。重启后生效。"
+      "name": "关闭本地 AI 模型（正式版默认已关）",
+      "desc": "阻止 Brave 下载运行端侧 AI 模型或对浏览历史建立 AI 索引（Brave 1.94+）。仅关 Leo 不包含此项，重启生效。"
     },
     "BraveShieldsDisabledForUrls": {
-      "name": "全局禁用 Brave 盾牌（仅限测试/信息亭）",
-      "desc": "仅限测试或信息亭场景。对所有网站关闭盾牌：停止广告与追踪拦截，“盾牌与内容保护”下的条目、剥离追踪参数和减少语言指纹都将失效。De-AMP、防跳链、GPC 与第三方 Cookie 阻止仍有效。与“强制所有网站开启盾牌”互斥。"
+      "name": "全局关闭 Brave 盾牌（仅测试用）",
+      "desc": "对所有网站彻底关闭广告与追踪拦截，同时会让“盾牌与内容拦截”下的所有规则失效。日常使用切勿勾选，与“强制所有网站开启盾牌”互斥。"
     },
     "BraveShieldsEnabledForUrls": {
       "name": "强制所有网站开启 Brave 盾牌",
-      "desc": "为所有网站锁定开启盾牌：单站开关不再能关闭广告、追踪器或指纹保护，但将其切为关闭时仍会放行该网站的第三方 Cookie 和存储。与“全局禁用 Brave 盾牌”互斥。"
+      "desc": "锁定开启所有网站的广告、追踪和指纹拦截，防止误关单站盾牌（但手动关单站盾牌仍会放行第三方 Cookie）。与“全局关闭 Brave 盾牌”互斥。"
     },
     "BraveNewsDisabled": {
-      "name": "禁用 Brave 新闻",
-      "desc": "从新标签页移除 Brave 新闻资讯流。若配置在首次运行时曾启用过新闻，侧边栏可能仍残留新闻图标（点击后仅显示空白面板）。"
+      "name": "关闭 Brave 新闻资讯",
+      "desc": "从新标签页移除 Brave News 资讯流。若旧配置曾开启过新闻，侧边栏可能残留空白入口图标。"
     },
     "BraveTalkDisabled": {
-      "name": "禁用 Brave Talk 视频通话",
-      "desc": "从新标签页、侧边栏和菜单中隐藏 Brave Talk（私密视频通话）入口。直接访问 talk.brave.com 网站仍可使用。"
+      "name": "关闭 Brave Talk 视频会议",
+      "desc": "从新标签页、侧边栏和菜单中隐藏 Brave Talk 入口，直接访问 talk.brave.com 官网仍可正常使用。"
     },
     "BravePlaylistEnabled": {
-      "name": "禁用 Brave 播放列表（正式版默认关闭）",
-      "desc": "禁用用于在侧边栏保存和播放音视频的播放列表功能。Release 和 Beta 默认关闭（Nightly 默认开启）；此策略可确保其持续保持关闭。"
+      "name": "关闭侧边栏播放列表（默认已关）",
+      "desc": "关闭用于离线保存和播放音视频的 Playlist 功能。正式版和 Beta 默认已关，勾选可防止后续版本自动打开。"
     },
     "BraveWebDiscoveryEnabled": {
-      "name": "禁用 Web 发现项目 (Web Discovery)",
-      "desc": "停止 Brave 将你访问的网页匿名贡献给 Brave Search 搜索引擎索引（Web Discovery Project）。"
+      "name": "关闭网页访问匿名共享",
+      "desc": "停止将你访问过的网页匿名提交给 Brave 搜索引擎用于完善搜索索引（Web Discovery 项目）。"
     },
     "BraveSpeedreaderEnabled": {
-      "name": "禁用极速阅读模式 (Speedreader)",
-      "desc": "禁用无干扰文章精简阅读模式 Speedreader。"
+      "name": "关闭精简阅读模式",
+      "desc": "关闭地址栏里的无干扰文章排版阅读模式 (Speedreader)。"
     },
     "TorDisabled": {
-      "name": "禁用 Tor 隐私窗口",
-      "desc": "移除“新建使用 Tor 的隐私窗口”功能入口。"
+      "name": "关闭 Tor 隐私窗口",
+      "desc": "移除菜单中的“新建使用 Tor 的隐私窗口”选项。"
     },
     "SyncDisabled": {
-      "name": "禁用 Brave 同步",
-      "desc": "禁用通过同步链跨设备同步书签、历史和设置的 Brave Sync。应用后也会将本设备移出当前同步链，将来解除策略后需使用其他设备的同步码重新加入。"
+      "name": "关闭 Brave 云同步",
+      "desc": "禁用跨设备同步书签、历史和设置的 Brave Sync。注意：启用后会把本机踢出同步链，日后解除需用同步码重新加入。"
     },
     "EmailAliasesEnabled": {
-      "name": "禁用邮箱别名功能",
-      "desc": "禁用当前 Brave 版本默认开启的一次性邮箱别名生成功能。"
+      "name": "关闭一次性邮箱别名",
+      "desc": "关闭 Brave 内置的临时匿名邮箱别名生成功能。"
     },
     "DefaultBraveAdblockSetting": {
-      "name": "强制启用广告与追踪拦截",
-      "desc": "将 Brave 网络层广告与追踪器拦截锁定为托管策略，无法在设置中或针对单站降低等级。元素隐藏与脚本注入等外观过滤不被锁定，已关闭盾牌的网站不受覆盖。"
+      "name": "锁定开启广告与追踪拦截",
+      "desc": "将网络层广告和追踪器拦截锁定为不可降低，无法在设置或单站关闭。页面元素隐藏规则不受锁定，盾牌已关闭的网站不生效。"
     },
     "DefaultBraveFingerprintingV2Setting": {
-      "name": "强制启用指纹防护",
-      "desc": "将盾牌指纹防护锁定为托管策略，无法针对单个网站关闭。单 API 兼容性例外（Brave 兼容列表或自定义盾牌项）仍生效，已关闭盾牌的网站不受覆盖。"
+      "name": "锁定开启防指纹追踪",
+      "desc": "将盾牌防指纹保护锁定为不可针对单站关闭，但 Brave 内置站点兼容例外依然生效。盾牌已关闭的网站不生效。"
     },
     "DefaultBraveHttpsUpgradeSetting": {
       "name": "强制严格 HTTPS 升级",
-      "desc": "始终将连接升级为 HTTPS；不支持 HTTPS 的网站将弹出警告而不会自动回退至 HTTP。在 Brave 已切换为 Chromium HTTPS-First 模式的渠道（Beta、Nightly 及部分 Release）上仅作一次性预设而非强制；配合限制或禁用云端实验可保持强制生效。"
+      "desc": "所有连接优先升级为 HTTPS，不支持加密的网站直接弹出警告而不回退明文 HTTP。在已切换至 HTTPS-First 模式的渠道中仅生效一次预设。"
     },
     "DefaultBraveReferrersSetting:2": {
-      "name": "限制来源头仅发送主源 (Strict Origin)",
-      "desc": "跨源请求时将 Referer 截断为仅包含主源（Brave 默认行为）并锁定：所有单站例外（包括 Brave 为修复站点内置的兼容例外）将失效。与“允许完整来源头”互斥。"
+      "name": "隐藏跨站来源页面路径",
+      "desc": "跨网站跳转时只向对方发送主域名而不暴露具体页面地址，并锁定忽略兼容白名单。极少数防盗链图床或老站点可能受影响，与“跨站发送完整来源网址”互斥。"
     },
     "DefaultBraveReferrersSetting:1": {
-      "name": "允许完整来源头 (unsafe-url)",
-      "desc": "当网站请求时跨源发送完整的来源 URL。仅作为兼容性应急开关——会削弱隐私保护，所有预设均未启用。与“限制来源头仅发送主源”互斥。"
+      "name": "跨站发送完整来源网址（不推荐）",
+      "desc": "允许跨网站发送完整的来源页面 URL，会明显削弱隐私。仅用于排查老旧网站兼容问题，所有预设均未勾选，与“隐藏跨站来源页面路径”互斥。"
     },
     "DefaultBraveRemember1PStorageSetting": {
-      "name": "关闭标签页时清除第一方存储",
-      "desc": "在关闭某个网站的最后一个标签页时清除其 Cookie 与本地存储——下次访问时网站将不再记住你（及登录状态）。"
+      "name": "关标签页自动清空登录态",
+      "desc": "关闭某个网站的最后一个标签页后，自动清除该网站的 Cookie 和本地数据。下次打开需重新登录。"
     },
     "BackgroundModeEnabled": {
-      "name": "禁用关闭后后台运行",
-      "desc": "阻止 Brave 在关闭最后一个窗口后继续驻留后台（通常仅当有扩展申请后台运行时才会发生）。若无此类扩展，此策略仅锁定关闭 brave://settings/system 中的“关闭 Brave 后继续运行后台应用”。"
+      "name": "关闭窗口后彻底退出后台",
+      "desc": "阻止 Brave 在关闭所有窗口后继续驻留系统后台运行（通常由需要后台驻留的扩展触发）。"
     },
     "HighEfficiencyModeEnabled": {
-      "name": "启用内存节省程序",
-      "desc": "强制开启内存节省程序：自动休眠不活跃的标签页以释放内存，切回时重新加载。"
+      "name": "强制开启内存节省模式",
+      "desc": "自动休眠长时间未查看的后台标签页以释放内存，切回时自动重新加载。"
     },
     "HardwareAccelerationModeEnabled:1": {
-      "name": "强制开启硬件加速",
-      "desc": "Brave 默认开启“在可用时使用图形加速”；此策略将其锁定，防止在设置中手动关闭以规避显卡异常。GPU 黑名单或反复崩溃仍可能触发软件渲染回退。重启浏览器后生效。"
+      "name": "锁定开启显卡硬件加速",
+      "desc": "锁定保持开启 GPU 硬件加速，防止在设置中被关闭。若驱动异常或反复崩溃，浏览器仍可能自动回退软件渲染，重启生效。"
     },
     "HardwareAccelerationModeEnabled:0": {
-      "name": "禁用硬件加速",
-      "desc": "强制关闭 GPU 硬件加速（与默认相反），会牺牲渲染速度与续航。仅建议在显卡路径存在故障时开启：例如驱动问题导致闪烁花屏、虚拟机/远程桌面无可用 GPU，或共享屏幕时画面损坏。重启浏览器后生效。"
+      "name": "关闭显卡硬件加速",
+      "desc": "强制改用 CPU 软件渲染，网页会变慢且更耗电。仅建议在显卡驱动花屏闪烁、虚拟机或远程桌面画面异常时开启，重启生效。"
     },
     "EnableMediaRouter": {
-      "name": "禁用媒体投屏 (Google Cast)",
-      "desc": "禁用 Google Cast 及其局域网后台设备发现。重启浏览器后生效。首次在此策略下创建的配置文件，即便日后移除策略，投屏仍会保持关闭，需在 brave://settings/extensions 中重新开启媒体路由器并重启。"
+      "name": "关闭局域网投屏 (Cast)",
+      "desc": "关闭 Google Cast 投屏并停止在局域网后台搜索电视/音响设备，重启生效。首次在此策略下创建的配置日后需在扩展设置中手动重新开启。"
     },
     "AlwaysOpenPdfExternally": {
-      "name": "始终使用外部程序打开 PDF",
-      "desc": "直接下载 PDF 文件而非使用 Brave 内置 PDF 阅读器预览；下载后需手动打开。网站可以检测到内置阅读器被禁用且指纹保护不会隐藏此特征，可能会增加被指纹识别的风险。"
+      "name": "PDF 一律下载用外部软件打开",
+      "desc": "点击 PDF 链接时直接下载而不使用浏览器内置预览。注意：网站可检测到内置 PDF 阅读器被关闭，会略微增加指纹特征。"
     },
     "TranslateEnabled": {
-      "name": "禁用内置网页翻译",
-      "desc": "禁用内置网页翻译功能及其弹窗提示。"
+      "name": "关闭内置网页翻译",
+      "desc": "关闭浏览器自带的网页翻译功能及地址栏翻译弹窗（不影响第三方翻译扩展）。"
     },
     "SpellcheckEnabled": {
-      "name": "禁用全部拼写检查",
-      "desc": "彻底关闭文本输入框中的拼写检查。与“禁用增强型在线拼写检查”互斥（后者保留本地离线检查，仅移除 Google 在线查询）。"
+      "name": "关闭全部拼写检查",
+      "desc": "彻底关闭网页输入框中的红线拼写检查。与“关闭在线拼写检查”互斥。"
     },
     "SearchSuggestEnabled": {
-      "name": "禁用地址栏搜索建议",
-      "desc": "停止将你在地址栏输入的字符实时发送给搜索引擎以获取联想建议。"
+      "name": "关闭地址栏搜索联想",
+      "desc": "不再把地址栏里刚打出的字实时发给搜索引擎，避免输入内容未回车就泄露。"
     },
     "PrintingEnabled": {
-      "name": "禁用浏览器打印功能",
-      "desc": "完全禁用浏览器打印（含 Ctrl+P 与另存为 PDF）。依赖打印预览的 Brave 功能也会同时失效：包括 Leo 读取 Google Docs/扫描版 PDF，以及截图工具在 PDF 与 Google Docs 上的长截图。"
+      "name": "关闭浏览器打印功能",
+      "desc": "彻底禁用网页打印（含 Ctrl+P 和另存为 PDF）。依赖打印预览的功能（如长截图截 PDF/Google 文档）也会同步失效。"
     },
     "DefaultBrowserSettingEnabled": {
-      "name": "禁用默认浏览器提示",
-      "desc": "停止 Brave 询问是否设为默认浏览器，并在 brave://settings 中隐藏“设为默认”按钮。注意：首次运行欢迎页仍可能显示“设为默认”，在此策略开启时点击会导致崩溃，请在该处选择“跳过”。"
+      "name": "关闭“设为默认浏览器”提示",
+      "desc": "不再弹出设为默认浏览器的提示，并隐藏设置中的对应按钮。注意：首次欢迎页若出现该按钮请点“跳过”，开启本项时直接点击会触发崩溃。"
     },
     "DeveloperToolsAvailability": {
-      "name": "禁用开发者工具 (F12)",
-      "desc": "屏蔽开发者工具（F12）、扩展调试及“查看网页源代码”菜单与快捷键，并关闭扩展开发者模式（禁止加载已解压扩展）。会导致整页截图卡死并使当前窗口截图按钮变灰直至关闭。网页开发者请勿启用。"
+      "name": "关闭开发者工具 (F12)",
+      "desc": "屏蔽 F12 调试面板、查看源代码和扩展开发者模式（禁止加载解压扩展），且会导致长截图异常。网页开发者切勿勾选。"
     },
     "BraveWaybackMachineEnabled": {
-      "name": "禁用 Wayback Machine 网页快照",
-      "desc": "当网页失效或报错（404、408、410、451 及部分 5xx）时，停止 Brave 提示访问 archive.org 存档快照（包括自动弹窗提示）。"
+      "name": "关闭网页失效快照提示",
+      "desc": "访问 404 或报错失效页面时，不再弹窗提示去 archive.org 查看历史网页存档。"
     }
   },
   "ps1_ui": {
-    "window_title": "SlimBrave Neo（中文版）",
-    "rail_subtitle": "策略管理器",
-    "nav_presets": "快捷预设",
-    "nav_all": "全部选项",
-    "nav_dns": "DNS over HTTPS",
-    "search_placeholder": "搜索策略名称、说明或 Key...",
+    "window_title": "SlimBrave Neo 中文版",
+    "rail_subtitle": "Brave 策略精简工具",
+    "nav_presets": "一键预设",
+    "nav_all": "全部策略",
+    "nav_dns": "加密 DNS (DoH)",
+    "search_placeholder": "搜索中文名、英文名或策略 Key...",
     "search_title": "搜索结果",
-    "search_empty": "未找到与 \"{0}\" 匹配的策略。",
-    "search_crumb": "SlimBrave Neo  >  搜索  -  找到 {0} 项匹配 \"{1}\"",
-    "all_crumb": "SlimBrave Neo  >  全部选项  -  共 {0} 条策略",
+    "search_empty": "没有找到与“{0}”相关的策略。",
+    "search_crumb": "SlimBrave Neo  >  搜索  -  找到 {0} 条与“{1}”相关的策略",
+    "all_crumb": "SlimBrave Neo  >  全部策略  -  共 {0} 项",
     "status_ready": "就绪",
-    "status_no_policy": "本机尚未设置任何 Brave 托管策略",
-    "toggle_on": "开",
-    "toggle_off": "关",
-    "preset_policies_suffix": "条策略",
-    "preset_load_btn": "加载",
-    "preset_loaded_status": "已加载“{0}” - 暂存 {1} 条策略。点击“应用设置”后才会写入注册表。",
+    "status_no_policy": "当前电脑尚未配置任何 Brave 策略",
+    "toggle_on": "已开",
+    "toggle_off": "关闭",
+    "preset_policies_suffix": "项策略",
+    "preset_load_btn": "载入",
+    "preset_loaded_status": "已载入「{0}」（暂存 {1} 项策略）。点击右下角“应用设置”后才会正式生效。",
     "buttons": {
-      "Export": "导出",
-      "Import": "导入",
-      "Re-sync": "重新同步",
-      "Reset": "重置",
+      "Export": "导出配置",
+      "Import": "导入配置",
+      "Re-sync": "刷新读取",
+      "Reset": "一键还原",
       "Apply Settings": "应用设置"
     },
     "dns": {
-      "mode_title": "DNS over HTTPS 模式",
-      "mode_desc": "选择“不管理”将不写入任何 DNS 策略，完全保留 Brave 原有设置",
-      "tmpl_title": "自定义 DoH 模板 URL",
-      "tmpl_note_optional": "仅在 custom（自定义）和 secure（安全）模式下使用",
-      "tmpl_note_required": "必填 - 未设置模板时，安全 DNS 将无法解析任何域名",
-      "status_mode": "DNS 模式：{0}",
-      "status_tmpl_err": "DoH 模板：{0}"
+      "mode_title": "加密 DNS (DoH) 模式",
+      "mode_desc": "选“默认（不管）”则不干预，完全沿用 Brave 浏览器自己的 DNS 设置",
+      "tmpl_title": "自定义 DoH 解析地址",
+      "tmpl_note_optional": "仅在“安全加密”和“自定义”模式下需要填写",
+      "tmpl_note_required": "必填：不填有效地址时，安全加密模式会导致所有网页都无法解析",
+      "status_mode": "加密 DNS 模式已切换为：{0}",
+      "status_tmpl_err": "DoH 地址无效：{0}"
+    },
+    "doh_errors": {
+      "empty": "解析地址不能为空。",
+      "too_long": "解析地址过长（不能超过 2048 个字符）。",
+      "bad_url": "不是完整的网址，正确格式例如 https://cloudflare-dns.com/dns-query。",
+      "must_https": "DoH 解析地址必须以 https:// 开头，否则加密 DNS 将无法解析任何域名。",
+      "no_host": "网址中缺少有效的服务器域名。"
     },
     "dialogs": {
-      "confirm_reset_title": "确认重置",
-      "confirm_reset_body": "确定移除 SlimBrave Neo 管理的所有策略？由组策略或其他工具设置的策略将保持不变。",
+      "confirm_reset_title": "确认还原默认",
+      "confirm_reset_body": "确定清除 SlimBrave Neo 写入的所有策略吗？\n\n由系统组策略或其他工具配置的策略不会被误删。",
       "unsaved_title": "SlimBrave Neo",
-      "unsaved_body": "当前有尚未应用的更改。确定关闭并放弃更改吗？",
+      "unsaved_body": "你刚刚修改了选项但还没点击“应用设置”。确定直接关闭并放弃本次更改吗？",
       "not_elevated_title": "需要管理员权限",
-      "not_elevated_apply": "写入计算机级策略需要管理员权限，请以管理员身份重新启动后再应用。",
-      "not_elevated_reset": "移除计算机级策略需要管理员权限，请以管理员身份重新启动后再重置。",
-      "relaunch_loop_body": "SlimBrave 已尝试提权重启，但新窗口仍未获得管理员权限，为避免死循环已停止。请使用管理员账户运行。",
-      "no_path_title": "无法确定脚本路径",
-      "no_path_body": "请将脚本保存为本地 .ps1 文件后再运行，以便自动提权为管理员。",
-      "relaunch_failed_prefix": "无法以管理员身份重新启动：",
-      "relaunch_failed_suffix": "应用和重置策略需要管理员权限才能写入计算机策略。",
-      "doh_check_title": "请检查 DoH 模板",
-      "doh_check_suffix": "模式“{0}”仅通过 DNS over HTTPS 解析——若无有效解析器，所有域名都将无法访问，且因受机器策略锁定而无法在 brave://settings 中修改。",
+      "not_elevated_apply": "写入系统级策略需要管理员权限，请以管理员身份重新运行后再应用。",
+      "not_elevated_reset": "清除系统级策略需要管理员权限，请以管理员身份重新运行后再还原。",
+      "relaunch_loop_body": "程序已尝试请求管理员权限重启，但新窗口仍无管理员权限，已自动停止。请改用管理员账户运行。",
+      "no_path_title": "无法获取脚本路径",
+      "no_path_body": "请将本脚本保存为本地 .ps1 文件后再运行，以便自动请求管理员权限。",
+      "relaunch_failed": "无法以管理员身份重启：{0}\n\n应用和还原策略需要管理员权限才能写入系统注册表。",
+      "doh_check_title": "请检查 DoH 解析地址",
+      "doh_check_body": "{0}\n\n当前所选“{1}”模式仅允许走加密 DNS——若解析地址不可用，整个浏览器都将断网，且因受系统策略锁定而无法在浏览器设置里改回。",
       "json_filter": "JSON 配置文件 (*.json)|*.json"
     },
     "status": {
-      "synced_fmt": "已从注册表读取策略 - 共发现 {0} 项配置",
-      "exported_fmt": "已导出 {0} 条策略",
-      "export_failed_fmt": "导出失败 - {0}",
-      "import_failed_fmt": "导入失败 - {0}",
-      "imported_from_fmt": "已从 {0} 导入配置",
-      "applied_fmt": "已应用 {0} 条策略。请重启 Brave 并在 brave://policy 中核验。",
-      "apply_failed_fmt": "写入失败：{0}。已成功应用 {1} 条策略。",
-      "reset_done": "已重置。仅移除了 SlimBrave Neo 管理的策略键。",
-      "repair_skipped": "请完全关闭 Brave 后再次运行以清理残留配置——Brave 正在运行，会在下次保存时覆盖修复结果。"
+      "synced_fmt": "已从注册表同步当前配置，共读取到 {0} 项策略",
+      "exported_fmt": "已成功导出 {0} 项策略配置",
+      "export_failed_fmt": "导出失败：{0}",
+      "import_failed_fmt": "导入失败：{0}",
+      "imported_from_fmt": "已从 {0} 载入配置（点击“应用设置”后生效）",
+      "applied_fmt": "已成功写入 {0} 项策略！请完全关闭并重启 Brave，在 brave://policy 中核验。",
+      "apply_failed_fmt": "部分策略写入失败（{0}），其余 {1} 项已写入。",
+      "skipped_lists_fmt": " 以下列表策略为外部自定义，已保留未覆盖：{0}。",
+      "reset_done": "已还原：仅清除了 SlimBrave Neo 管理的策略。",
+      "reset_skipped_fmt": " 已跳过 {0} 项外部工具管理的列表策略。",
+      "repair_skipped": "Brave 当前正在运行，请先彻底关闭 Brave 后再点一次“应用设置”以清理旧版残留配置。",
+      "repair_cleaned_fmt": "同时清理了 {0} 项旧版配置残留。",
+      "repair_failed_fmt": "有 {0} 个配置目录清理失败，请检查文件权限：{1}。"
+    },
+    "import_notes": {
+      "left_unmanaged": "已跳过",
+      "ignored": "已忽略",
+      "reason_case": "键名大小写不匹配",
+      "reason_invalid_val": "值不被该策略支持",
+      "reason_unwritten": "无对应选项匹配该值",
+      "reason_retired": "新版已移除该策略",
+      "reason_unknown": "本工具暂未收录该策略",
+      "reason_not_setting": "不是本工具的配置字段",
+      "reason_conflict": "因与其他导入项互斥已跳过：{0}。",
+      "err_not_config": "不是有效的 SlimBrave 配置文件",
+      "err_dup_case": "文件中存在仅大小写不同的重复键名",
+      "err_empty_key": "文件中包含空键名"
     }
   },
   "py_ui": {
     "title": " SlimBrave Neo - Brave 浏览器精简与隐私强化工具 ",
-    "title_with_method": " SlimBrave Neo - Brave 浏览器精简与隐私强化工具 [{0}] ",
-    "hint_default": " [空格/回车] 切换  [/] 搜索  [D] 说明面板  [Q] 退出  [?] 帮助 ",
+    "title_with_method": " SlimBrave Neo - Brave 浏览器精简工具 [{0}] ",
+    "hint_default": " [空格/回车] 切换  [/] 搜索  [D] 说明栏  [Q] 退出  [?] 帮助 ",
     "hint_short": " [空格/回车] 切换  [/] 搜索  [Q] 退出  [?] 帮助 ",
-    "hint_filter": " 筛选：{0}   匹配 {1} 项   [Esc] 清除 ",
-    "frame_settings": " 策略设置 ",
-    "frame_desc": " 说明 ",
-    "dns_section_header": "DNS Over HTTPS",
-    "dns_template_label": "模板",
-    "dns_template_inactive": "    模板：（选择 custom 或 secure 模式后可编辑）",
+    "hint_filter": " 搜索：{0}   命中 {1} 项   [Esc] 清除 ",
+    "frame_settings": " 策略列表 ",
+    "frame_desc": " 详细说明 ",
+    "dns_section_header": "加密 DNS (DoH)",
+    "dns_template_label": "解析地址",
+    "dns_template_inactive": "    解析地址：（切换为“安全加密”或“自定义”模式后可输入）",
     "inert_suffix": "(Origin 已内置移除)",
-    "origin_note_only": "检测到 Brave Origin：策略正常生效；Origin 编译时已移除的功能行将置灰不可用。",
-    "origin_note_beside": "检测到 Origin 与常规 Brave 共存：共享同一策略文件，所有策略行均保持可用。",
-    "profile_still_installed": "已重置，但配置描述文件仍已安装：请前往 系统设置 > 通用 > 设备管理 中手动移除。",
-    "profile_still_applies": " SlimBrave 配置描述文件仍已安装并持续生效。",
-    "header_counter": "{0}/{1} 已启用",
-    "header_origin_only": "{0} 项由 Origin 内置移除",
-    "header_desc_tpl": "{0}：共 {1} 项设置，已启用 {2} 项{3}。左方向键折叠，右方向键展开，空格切换，按 c 全部折叠/展开。",
-    "header_desc_origin_part": "，{0} 项已由 Origin 内置移除",
-    "header_desc_dns": "{0}：配置 DoH 解析器模式及自定义模板 URL。",
-    "inert_desc_prefix": "Brave Origin 内置移除：该功能已从程序二进制中剔除，策略无需也无法切换，本行仅供参考。",
+    "origin_note_only": "检测到 Brave Origin：策略正常生效，Origin 已内置移除的功能将置灰跳过。",
+    "origin_note_beside": "检测到 Origin 与常规 Brave 共存：共用同一策略文件，全部策略均保持生效。",
+    "profile_still_installed": "已重置，但系统配置描述文件仍在：请到 系统设置 > 通用 > 设备管理 中手动移除。",
+    "profile_still_applies": " 提示：SlimBrave 描述文件仍处于安装状态并将持续生效。",
+    "header_counter": "已开 {0}/{1}",
+    "header_origin_only": "Origin 已内置移除 {0} 项",
+    "header_desc_tpl": "{0}：共 {1} 项，已开启 {2} 项{3}。按 ← 折叠，→ 展开，空格切换，按 c 全部折叠/展开。",
+    "header_desc_origin_part": "，其中 {0} 项已由 Origin 内置移除",
+    "header_desc_dns": "{0}：配置加密 DNS 解析模式及自定义服务器地址。",
+    "inert_desc_prefix": "Brave Origin 已内置移除此功能，无需额外设置策略（本行仅作参考）。",
     "buttons": {
       "Import": "导入",
       "Export": "导出",
       "Apply": "应用",
-      "Reset": "重置",
+      "Reset": "还原",
       "Quit": "退出"
     },
     "button_desc_linux": {
-      "Import": "从 Presets/ 预设或此前导出的 JSON 文件加载选项到列表。点击“应用”前不会写入系统。",
-      "Export": "将当前勾选导出为 JSON 文件，可跨 Windows / Linux / macOS 脚本导入。sudo 下会以原用户身份写入。",
-      "Apply": "将选中的策略写入 Brave 启动时读取的系统策略目录。运行中的 Brave 重启后生效。",
-      "Reset": "移除本工具写入的策略文件，使 Brave 恢复默认行为（操作前会再次确认）。",
-      "Quit": "不写入任何更改并直接退出。"
+      "Import": "从 Presets/ 预设或之前导出的 JSON 载入勾选状态，点击“应用”前不会改动系统。",
+      "Export": "将当前勾选导出为 JSON 文件，可跨 Windows / Linux / macOS 通用。",
+      "Apply": "将已勾选策略写入 Brave 系统策略目录，重启 Brave 后生效。",
+      "Reset": "清除本工具写入的策略文件，恢复 Brave 默认状态（执行前会二次确认）。",
+      "Quit": "不保存任何更改直接退出。"
     },
     "button_desc_mac": {
-      "Import": "从 Presets/ 预设或此前导出的 JSON 文件加载选项到列表。点击“应用”前不会写入系统。",
-      "Export": "将当前勾选导出为 JSON 文件，可跨 Windows / Linux / macOS 脚本导入。sudo 下会以原用户身份写入。",
-      "Apply": "先确认是否持久化（以及多渠道时的目标渠道），随后写入 Brave 启动读取的托管策略。开启持久化将交由“系统设置”完成描述文件安装。",
-      "Reset": "移除本工具写入的策略，使 Brave 恢复默认行为（操作前会再次确认）。",
-      "Quit": "不写入任何更改并直接退出。"
+      "Import": "从 Presets/ 预设或之前导出的 JSON 载入勾选状态，点击“应用”前不会改动系统。",
+      "Export": "将当前勾选导出为 JSON 文件，可跨 Windows / Linux / macOS 通用。",
+      "Apply": "确认目标渠道与是否开启重启持久化后，写入 Brave 系统策略（持久化需在系统设置点一次安装）。",
+      "Reset": "清除本工具写入的策略，恢复 Brave 默认状态（执行前会二次确认）。",
+      "Quit": "不保存任何更改直接退出。"
     },
     "dns_desc": {
-      "mode": "secure 与 custom 会将全部查询发往下方模板且不回退，模板错误将导致无法解析。automatic 优先使用 DoH，否则回退普通 DNS。off 完全禁用 DoH。不管理则保留 Brave 自身设置。",
-      "template": "DNS-over-HTTPS 解析器模板地址，例如 https://dns.example/dns-query。secure 与 custom 模式必填；automatic 模式下填写也会生效。"
+      "mode": "“安全加密”与“自定义”强制走下方解析地址且不回退，地址填错会导致断网。“自动”优先走 DoH 失败则回退普通 DNS。“关闭”彻底禁用 DoH。“默认（不管）”沿用 Brave 自身设置。",
+      "template": "加密 DNS 服务器地址，例如 https://dns.example/dns-query。“安全加密”和“自定义”模式必填。"
     },
     "persist_desc": {
-      "off": "仅写入 plist；macOS 13+ 重启后系统可能会清除未受描述文件保护的值",
-      "on": "安装 Apple 配置描述文件；重启后持久有效（需在系统设置点击一次安装）"
+      "off": "仅写入 plist 文件；macOS 13+ 重启后系统可能会自动清理未受描述文件保护的配置",
+      "on": "安装 Apple 配置描述文件；重启永久保留（需在“系统设置”里点击一次确认安装）"
     },
     "help_lines": [
-      " SlimBrave Neo - 快捷键说明",
+      " SlimBrave Neo - 快捷键一览",
       "",
-      "   ↑ / ↓                 移动光标",
-      "   PageUp / PageDown     翻页滚动",
-      "   Home / End            跳转到首行 / 末行",
-      "   Space / Enter         切换开关；折叠或展开分类",
-      "   ← / →                 切换下拉选项；折叠 / 展开分类",
+      "   ↑ / ↓                 上下移动光标",
+      "   PageUp / PageDown     整页翻动",
+      "   Home / End            跳到顶部 / 底部",
+      "   Space / Enter         切换开关；展开或折叠分类",
+      "   ← / →                 切换选项；折叠 / 展开分类",
       "   c                     一键折叠或展开全部分类",
-      "   /                     按名称、英文原名或策略 Key 实时筛选",
-      "   d                     显示或隐藏底部说明面板",
-      "   Esc                   清除筛选；无筛选时退出",
-      "   ?                     显示本帮助",
-      "   Tab                   在列表与底部按钮栏之间切换",
-      "   Q                     退出",
+      "   /                     搜索（支持中文、英文或策略 Key）",
+      "   d                     显示或隐藏底部说明栏",
+      "   Esc                   清除搜索；无搜索时退出",
+      "   ?                     查看快捷键说明",
+      "   Tab                   在策略列表与底部按钮之间切换",
+      "   Q                     退出程序",
       "",
-      "   按任意键关闭此窗口。"
+      "   按任意键关闭此页面。"
     ],
     "prompts": {
-      "filter": "筛选（支持中英文/策略Key，Esc 清除）",
-      "import_path": "导入路径（Esc 取消）",
-      "export_path": "导出路径（Esc 取消）",
-      "reset_confirm": "确认重置所有由本工具管理的设置？按 Enter 确认，按其他任意键取消。",
+      "filter": "搜索（支持中文/英文/策略Key，Esc 清除）",
+      "import_path": "请输入要导入的 JSON 路径（Esc 取消）",
+      "export_path": "请输入导出保存路径（Esc 取消）",
+      "reset_confirm": "确定还原所有策略为默认？按 Enter 确认，按其他任意键取消。",
       "apply_cancelled": "已取消应用。",
-      "reset_cancelled": "已取消重置。",
+      "reset_cancelled": "已取消还原。",
       "import_cancelled": "已取消导入。",
       "export_cancelled": "已取消导出。",
-      "doh_required": "secure / custom 模式必须填写有效的 DoH 模板 URL。",
-      "term_too_short": "终端窗口高度不足，无法显示说明面板。"
+      "doh_required": "“安全加密”或“自定义”模式必须填写有效的 DoH 解析地址。",
+      "term_too_short": "当前终端窗口太矮，无法显示底部说明栏。"
     }
   }
 }

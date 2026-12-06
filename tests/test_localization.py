@@ -1,4 +1,4 @@
-"""SlimBrave Neo 汉化构建与边界条件全量验证套件。"""
+"""SlimBrave Neo 汉化构建、布局宽度与边界条件全量验证套件。"""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ import sys
 import tempfile
 import types
 import unittest
-
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -107,7 +106,7 @@ class TestLocalizationArtifacts(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_zh.build_py_zh((DIST / "slimbrave-linux-zh.py").read_text(encoding="utf-8"), self.locale, "linux")
 
-    def test_python_tui_cjk_width_help_overlay_and_unicode_input(self):
+    def test_python_tui_cjk_width_help_overlay_status_and_unicode_input(self):
         policies_dict = self.locale["policies"]
         for fname in ("slimbrave-linux-zh.py", "slimbrave-mac-zh.py"):
             with self.subTest(script=fname):
@@ -124,7 +123,6 @@ class TestLocalizationArtifacts(unittest.TestCase):
                             self.assertTrue(_has_cjk(feat["name"]), f"已收录策略未汉化: {feat['key']}")
                             self.assertTrue(_has_cjk(feat["desc"]), f"已收录说明未汉化: {feat['key']}")
                         else:
-                            # 上游新增未翻译策略必须优雅回退保留英文原文，不阻塞 CI 同步
                             self.assertTrue(bool(feat["name"]))
                         for lbl, _ in feat.get("choices", []):
                             self.assertTrue(_has_cjk(lbl))
@@ -132,7 +130,7 @@ class TestLocalizationArtifacts(unittest.TestCase):
                 self.assertEqual(mod.BUTTONS, ["Import", "Export", "Apply", "Reset", "Quit"])
                 self.assertEqual(mod.DNS_MODES, ["unmanaged", "automatic", "off", "secure", "custom"])
 
-                # CJK 换行边界（极窄 20 列 + 常规 76 列）
+                # CJK 换行边界（极窄 20 列 / 40 列 / 76 列）
                 sample = "阻止 Brave 向 Google 发送数据，参考 https://dns.example/dns-query 与 brave://policy。"
                 for w in (20, 40, 76):
                     lines = mod.wrap_description(sample, width=w, max_lines=4)
@@ -140,20 +138,24 @@ class TestLocalizationArtifacts(unittest.TestCase):
                     for ln in lines:
                         self.assertLessEqual(mod._zh_wcswidth(ln), w)
 
-                # 双语 `/` 筛选
+                # 双语及中英无空格混合 `/` 筛选
                 rows = mod.build_rows([])
-                p3a = next(r for r in rows if r.get("key") == "BraveP3AEnabled")
-                self.assertTrue(mod.row_matches_filter(p3a, "分析"))
-                self.assertTrue(mod.row_matches_filter(p3a, "p3a"))
-                self.assertTrue(mod.row_matches_filter(p3a, "bravep3aenabled"))
+                wallet = next(r for r in rows if r.get("key") == "BraveWalletDisabled")
+                self.assertTrue(mod.row_matches_filter(wallet, "钱包"))
+                self.assertTrue(mod.row_matches_filter(wallet, "wallet"))
+                self.assertTrue(mod.row_matches_filter(wallet, "brave钱包"))
+                self.assertTrue(mod.row_matches_filter(wallet, "bravewalletdisabled"))
 
-                # 模拟 curses 终端渲染：80x24 与窄屏 56x16 下 draw / draw_help / overlay 均零越界
-                # 在 Linux/macOS 无 TTY 环境下需 mock color_pair / update_lines_cols，避免真实 curses 报错 initscr()
+                # 动态状态栏消息翻译
+                self.assertIn("已应用 12 项策略", mod._zh_tr_status("Applied 12 policies."))
+                self.assertIn("已导出 5 项策略", mod._zh_tr_status("Exported 5 policies to /tmp/a.json."))
+
+                # 模拟 curses 终端渲染：80x24、56x16、50x8、极窄 30x10 均零越界
                 with mock.patch.object(mod.curses, "color_pair", side_effect=lambda n: n), \
                      mock.patch.object(mod.curses, "update_lines_cols", side_effect=lambda: None):
-                    for h, w in ((24, 80), (16, 56), (8, 50)):
+                    for h, w in ((24, 80), (16, 56), (8, 50), (10, 30)):
                         scr = _MockStdscr(h, w, wcswidth_fn=mod._zh_wcswidth)
-                        mod.draw(scr, rows, 1, 0, mod.FOCUS_LIST, 0, "已应用 12 条策略，请重启 Brave。", True, show_desc=True)
+                        mod.draw(scr, rows, 1, 0, mod.FOCUS_LIST, 0, "Applied 12 policies.", True, show_desc=True)
                         mod.draw_help(scr)
                         if hasattr(mod, "_draw_prompt_overlay"):
                             mod._draw_prompt_overlay(
@@ -169,10 +171,11 @@ class TestLocalizationArtifacts(unittest.TestCase):
                     self.assertEqual(text, "隐藏")
 
     @unittest.skipUnless(platform.system() == "Windows", "PowerShell AST/Runtime test runs on Windows")
-    def test_powershell_ast_runtime_and_search_edge_cases(self):
+    def test_powershell_ast_runtime_search_and_gdi_width(self):
         ps1_path = DIST / "SlimBrave-zh.ps1"
         ps_check = rf"""
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing
 $tokens = $null; $errors = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile('{str(ps1_path)}', [ref]$tokens, [ref]$errors)
 if ($errors.Count -gt 0) {{ $errors | ForEach-Object {{ Write-Error $_.Message }}; exit 1 }}
@@ -201,17 +204,33 @@ foreach ($c in $script:cats) {{
 $zhPresets = @($script:presets | Where-Object {{ $_.name -match '[\u4e00-\u9fff]' -and $_.blurb -match '[\u4e00-\u9fff]' }}).Count
 $shortTest = Split-ZhShort "第一句说明。第二句补充。"
 
+# 验证所有下拉选项与 DNS 模式在 96-DPI Microsoft YaHei UI 10pt 下不超出 DD_W (180px - 36px 边距 = 144px)
+$bmp = New-Object System.Drawing.Bitmap 1, 1
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$sf = [System.Drawing.StringFormat]::GenericTypographic
+$fnt = New-Object System.Drawing.Font("Microsoft YaHei UI", [float](10.0 * 96.0 / 72.0), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+$maxDropW = 0.0
+foreach ($m in @("unmanaged","automatic","off","secure","custom")) {{
+    $w = $g.MeasureString((Get-ZhDnsMode $m), $fnt, 1000, $sf).Width
+    if ($w -gt $maxDropW) {{ $maxDropW = $w }}
+}}
+$fnt.Dispose(); $g.Dispose(); $bmp.Dispose()
+
 [pscustomobject]@{{
     totalRows = $totalRows
     zhRows    = $zhRows
     presets   = $zhPresets
     shortTest = $shortTest
+    maxDropW  = [math]::Round($maxDropW, 1)
     hitZh     = @(Get-SearchMatches '钱包').Count
     hitEn     = @(Get-SearchMatches 'webrtc').Count
     hitKey    = @(Get-SearchMatches 'DynamicCodeSettings').Count
-    hitMix    = @(Get-SearchMatches '遥测 ping').Count
+    hitMix    = @(Get-SearchMatches '遥测 统计').Count
+    hitGlue   = @(Get-SearchMatches 'brave钱包').Count
+    hitF12    = @(Get-SearchMatches 'f12调试').Count
     hitSym    = @(Get-SearchMatches '---').Count
     hitBlank  = @(Get-SearchMatches '   ').Count
+    cached    = ($null -ne $script:zhSearchIndex -and $script:zhSearchIndex.Count -eq $totalRows)
 }} | ConvertTo-Json -Compress
 """
         proc = subprocess.run(
@@ -224,12 +243,16 @@ $shortTest = Split-ZhShort "第一句说明。第二句补充。"
         self.assertGreaterEqual(res["zhRows"], 50)
         self.assertGreaterEqual(res["presets"], 1)
         self.assertEqual(res["shortTest"], "第一句说明")
+        self.assertLessEqual(res["maxDropW"], 144.0, f"下拉选项过宽会撞箭头: {res['maxDropW']}px")
         self.assertGreaterEqual(res["hitZh"], 1)
         self.assertGreaterEqual(res["hitEn"], 1)
         self.assertGreaterEqual(res["hitKey"], 1)
         self.assertGreaterEqual(res["hitMix"], 1)
+        self.assertGreaterEqual(res["hitGlue"], 1, "中英无空格搜索 (brave钱包) 未命中")
+        self.assertGreaterEqual(res["hitF12"], 1, "数字+中文搜索 (f12调试) 未命中")
         self.assertEqual(res["hitSym"], 0, "纯符号搜索不应匹配任何条目")
         self.assertEqual(res["hitBlank"], 0, "空白搜索不应匹配任何条目")
+        self.assertTrue(res["cached"], "搜索预计算索引未生效")
 
     def test_resilience_to_simulated_upstream_update(self):
         upstream_dir = ROOT.parent / "SlimBrave-Neo"

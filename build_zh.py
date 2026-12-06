@@ -70,7 +70,7 @@ def load_locale(path: pathlib.Path) -> dict[str, Any]:
 
 
 def _download_zip(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "SlimBrave-Neo-ZH-Builder/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "SlimBrave-Neo-ZH-Builder/2.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         data = resp.read(MAX_ARCHIVE_BYTES + 1)
     if len(data) > MAX_ARCHIVE_BYTES:
@@ -116,19 +116,19 @@ def load_local_upstream_sources(upstream_dir: pathlib.Path) -> dict[str, str]:
 def extract_ps1_policies(ps1_src: str) -> list[dict[str, Any]]:
     """Extract policy rows from SlimBrave.ps1 for coverage auditing."""
     rows: list[dict[str, Any]] = []
-    block_re = re.compile(r"@\{(?P<body>[^{}]*?Key\s*=\s*\"[^\"]+\"[^{}]*?)\}", re.S)
+    block_re = re.compile(r"@\{(?P<body>[^{}]*?Key\s*=\s*[\"'][^\"']+[\"'][^{}]*?)\}", re.S)
     for m in block_re.finditer(ps1_src):
         body = m.group("body")
-        km = re.search(r'Key\s*=\s*"([^"]+)"', body)
-        nm = re.search(r'Name\s*=\s*"([^"]+)"', body)
-        tm = re.search(r'Tip\s*=\s*"([^"]+)"', body)
-        vm = re.search(r'Value\s*=\s*(@\([^\)]*\)|"[^"]*"|\$[A-Za-z]+|-?\d+)', body)
+        km = re.search(r'Key\s*=\s*(?:"([^"]+)"|\'([^\']+)\')', body)
+        nm = re.search(r'Name\s*=\s*(?:"([^"]+)"|\'([^\']+)\')', body)
+        tm = re.search(r'Tip\s*=\s*(?:"([^"]+)"|\'([^\']+)\')', body)
+        vm = re.search(r'Value\s*=\s*(@\([^\)]*\)|"[^"]*"|\'[^\']*\'|\$[A-Za-z]+|-?\d+)', body)
         if km and nm:
             rows.append({
-                "key": km.group(1),
-                "value": vm.group(1).strip('"') if vm else "",
-                "name": nm.group(1),
-                "desc": tm.group(1) if tm else "",
+                "key": km.group(1) or km.group(2),
+                "value": vm.group(1).strip("\"'") if vm else "",
+                "name": nm.group(1) or nm.group(2),
+                "desc": (tm.group(1) or tm.group(2)) if tm else "",
             })
     return rows
 
@@ -206,6 +206,7 @@ def _ps_escape(s: str) -> str:
         s.replace("`", "``")
         .replace("$", "`$")
         .replace('"', '`"')
+        .replace("\n", "`n")
         .replace("\u201c", "`\u201c")
         .replace("\u201d", "`\u201d")
         .replace("\u201e", "`\u201e")
@@ -242,6 +243,7 @@ function Get-ZhProp($obj, [string]$key) {{
 }}
 function Get-ZhNormVal($v) {{
     if ($v -is [bool]) {{ if ($v) {{ return "1" }} else {{ return "0" }} }}
+    if ($v -is [array]) {{ return (ConvertTo-Json -InputObject @($v | ForEach-Object {{ [string]$_ }}) -Compress) }}
     return [string]$v
 }}
 function Get-ZhButton([string]$id) {{
@@ -375,51 +377,69 @@ function New-UiFont($family,[double]$pt){
         "New-BarButton AccessibleName",
     )
 
-    # CJK + English + Policy Key search (with symbol-only query guard)
+    # Pre-indexed CJK + English + Policy Key search (splits CJK/ASCII boundaries, O(1) cache per row)
     search_pat = re.compile(r"function Get-SearchMatches\(\[string\]\$query\)\{.*?\n\}\n\nfunction Show-SearchResults", re.S)
-    new_search = r"""function Test-HasCjk([string]$s){
-    return ($s -match '[\u3400-\u9FFF\uF900-\uFAFF]')
-}
-function Get-SearchMatches([string]$query){
-    $rawTokens=@($query.Trim().ToLower() -split '[\s,;:，；：/\\|]+' | Where-Object { $_ })
-    $effTokens=@()
-    foreach($t in $rawTokens){
-        if(Test-HasCjk $t){ $effTokens += @{ IsCjk=$true; Val=$t } }
-        else {
-            $c = ($t -replace '[^a-z0-9]+', '')
-            if($c){ $effTokens += @{ IsCjk=$false; Val=$c } }
+    new_search = r"""$script:zhSearchIndex = $null
+function Ensure-ZhSearchIndex {
+    if ($null -ne $script:zhSearchIndex) { return }
+    $idx = New-Object System.Collections.Generic.List[object]
+    foreach ($cat in $script:cats) {
+        $catEn = $(if ($null -ne $cat.PSObject.Properties['enName']) { [string]$cat.enName } else { "" })
+        foreach ($row in $cat.rows) {
+            $name = [string]$row.name; $desc = [string]$row.full; $key = [string]$row.key
+            $enName = $(if ($null -ne $row.PSObject.Properties['enName']) { [string]$row.enName } else { "" })
+            $enFull = $(if ($null -ne $row.PSObject.Properties['enFull']) { [string]$row.enFull } else { "" })
+            $idx.Add(@{
+                Row        = $row
+                Cat        = $cat.name
+                TitleHay   = ("$name $enName $key").ToLower()
+                FullHay    = ("$name $enName $key $desc $enFull $($cat.name) $catEn").ToLower()
+                HayWords   = (Get-SearchWords "$enName $key $enFull $catEn")
+                TitleWords = (Get-SearchWords "$enName $key")
+            })
         }
     }
-    if($effTokens.Count -eq 0){ return @() }
-    $hits=@()
-    for($ci=0;$ci -lt $script:cats.Count;$ci++){
-        $cat=$script:cats[$ci]
-        $catEn=$(if($null -ne $cat.PSObject.Properties['enName']){ [string]$cat.enName } else { "" })
-        foreach($row in $cat.rows){
-            $name=[string]$row.name; $desc=[string]$row.full; $key=[string]$row.key
-            $enName=$(if($null -ne $row.PSObject.Properties['enName']){ [string]$row.enName } else { "" })
-            $enFull=$(if($null -ne $row.PSObject.Properties['enFull']){ [string]$row.enFull } else { "" })
-            $titleHay="$name $enName $key".ToLower()
-            $fullHay="$name $enName $key $desc $enFull $($cat.name) $catEn".ToLower()
-            $hayWords=Get-SearchWords "$enName $key $enFull $catEn"
-            $titleWords=Get-SearchWords "$enName $key"
-            $all=$true; $score=0
-            foreach($tk in $effTokens){
-                $v=$tk.Val
-                if($tk.IsCjk){
-                    if($titleHay.Contains($v)){ $score+=10 }
-                    elseif($fullHay.Contains($v)){ $score+=3 }
-                    else { $all=$false; break }
-                } else {
-                    $stem=Get-SearchStem $v
-                    if((Test-SearchHit $hayWords $v $stem) -or $fullHay.Contains($v)){
-                        if((Test-SearchHit $titleWords $v $stem) -or $titleHay.Contains($v)){ $score+=10 }
-                        else { $score+=3 }
-                    } else { $all=$false; break }
-                }
-            }
-            if($all){ $hits+=@{Row=$row;Cat=$cat.name;Score=$score} }
+    $script:zhSearchIndex = $idx
+}
+function Split-ZhQueryTokens([string]$query){
+    $eff = @()
+    # 自动在中英文/数字交界处断开，如 "brave钱包" -> "brave" + "钱包"
+    $norm = $query.Trim().ToLower()
+    $norm = [regex]::Replace($norm, '([\u3400-\u9FFF\uF900-\uFAFF])([a-z0-9])', '$1 $2')
+    $norm = [regex]::Replace($norm, '([a-z0-9])([\u3400-\u9FFF\uF900-\uFAFF])', '$1 $2')
+    foreach($t in ($norm -split '[\s,;:，；：、/\\|]+')){
+        if(-not $t){ continue }
+        if($t -match '[\u3400-\u9FFF\uF900-\uFAFF]'){
+            $cjk = ($t -replace '[^\u3400-\u9FFF\uF900-\uFAFF]+', '')
+            if($cjk){ $eff += @{ IsCjk=$true; Val=$cjk } }
+        } else {
+            $asc = ($t -replace '[^a-z0-9]+', '')
+            if($asc){ $eff += @{ IsCjk=$false; Val=$asc; Stem=(Get-SearchStem $asc) } }
         }
+    }
+    return ,$eff
+}
+function Get-SearchMatches([string]$query){
+    $effTokens = Split-ZhQueryTokens $query
+    if($effTokens.Count -eq 0){ return @() }
+    Ensure-ZhSearchIndex
+    $hits=@()
+    foreach($item in $script:zhSearchIndex){
+        $all=$true; $score=0
+        foreach($tk in $effTokens){
+            $v=$tk.Val
+            if($tk.IsCjk){
+                if($item.TitleHay.Contains($v)){ $score+=10 }
+                elseif($item.FullHay.Contains($v)){ $score+=3 }
+                else { $all=$false; break }
+            } else {
+                if((Test-SearchHit $item.HayWords $v $tk.Stem) -or $item.FullHay.Contains($v)){
+                    if((Test-SearchHit $item.TitleWords $v $tk.Stem) -or $item.TitleHay.Contains($v)){ $score+=10 }
+                    else { $score+=3 }
+                } else { $all=$false; break }
+            }
+        }
+        if($all){ $hits+=@{Row=$item.Row;Cat=$item.Cat;Score=$score} }
     }
     return ($hits | Sort-Object -Property @{Expression={$_.Score};Descending=$true},@{Expression={$_.Row.name}})
 }
@@ -446,8 +466,10 @@ function Show-SearchResults"""
         "DNS dropdown menu",
     )
 
-    # Semantic UI chrome, status & dialog replacements
+    # Semantic UI chrome, status, dialogs, DoH validation & Import notes replacements
     q = _ps_escape
+    de = ui["doh_errors"]
+    im = ui["import_notes"]
     pairs = [
         ("window title", '$form.Text = "SlimBrave Neo"', f'$form.Text = "{q(ui["window_title"])}"', 1),
         ("rail subtitle", '$g.DrawString("Policy manager",$script:railSubFont,$sb,(S 60),(S 31),$script:SF)', f'$g.DrawString("{q(ui["rail_subtitle"])}",$script:railSubFont,$sb,(S 60),(S 31),$script:SF)', 1),
@@ -468,6 +490,12 @@ function Show-SearchResults"""
         ("DNS note req", 'if($needs){ $note="Required - secure DNS with no template resolves nothing" }', f'if($needs){{ $note="{q(ui["dns"]["tmpl_note_required"])}" }}', 1),
         ("DNS status", 'Set-Status "DNS mode: $m"', 'Set-Status ([string]::Format($script:zhData.ui.dns.status_mode, (Get-ZhDnsMode $m)))', 1),
         ("DoH tmpl err", 'Set-Status "DoH template: $($chk.Reason)"', 'Set-Status ([string]::Format($script:zhData.ui.dns.status_tmpl_err, $chk.Reason))', 1),
+        ("DoH err empty", 'Reason = "The template is empty."', f'Reason = "{q(de["empty"])}"', 1),
+        ("DoH err long", 'Reason = "The template is unreasonably long (over 2048 characters)."', f'Reason = "{q(de["too_long"])}"', 1),
+        ("DoH err url", 'Reason = "That is not a complete URL. A DoH template looks like https://cloudflare-dns.com/dns-query."', f'Reason = "{q(de["bad_url"])}"', 1),
+        ("DoH err https", 'Reason = "DoH templates must use https. Chromium rejects \'$($uri.Scheme)\', which would leave secure DNS with no working resolver."', f'Reason = "{q(de["must_https"])}"', 1),
+        ("DoH err host", 'Reason = "The URL has no hostname."', f'Reason = "{q(de["no_host"])}"', 1),
+        ("DoH dialog body", '"$($check.Reason)`n`nMode \'$mode\' sends DNS over HTTPS only - with no working resolver, nothing resolves at all, and the setting cannot be changed from brave://settings because it is machine policy."', '([string]::Format($script:zhData.ui.dialogs.doh_check_body, $check.Reason, (Get-ZhDnsMode $mode)))', 1),
         ("Search title", '$pageTitle.Text="Search"', f'$pageTitle.Text="{q(ui["search_title"])}"', 1),
         ("Search crumb", '$crumb.Text="SlimBrave Neo  >  Search  -  $n $word for `"$query`""', '$crumb.Text=[string]::Format($script:zhData.ui.search_crumb, $n, $query)', 1),
         ("Search empty", '$empty.Text="Nothing matches `"$query`"."', '$empty.Text=[string]::Format($script:zhData.ui.search_empty, $query)', 1),
@@ -479,15 +507,32 @@ function Show-SearchResults"""
         ("Export fail", 'Set-Status "Export failed - $err"', 'Set-Status ([string]::Format($script:zhData.ui.status.export_failed_fmt, $err))', 1),
         ("Import fail", 'Set-Status "Import failed - $why"', 'Set-Status ([string]::Format($script:zhData.ui.status.import_failed_fmt, $why))', 1),
         ("Import lead", '$lead="Imported from "+(Format-ImportFileName ([System.IO.Path]::GetFileName($dlg.FileName)))', '$lead=[string]::Format($script:zhData.ui.status.imported_from_fmt, (Format-ImportFileName ([System.IO.Path]::GetFileName($dlg.FileName))))', 1),
+        ("Import clause case", "Get-ImportClause 'Left unmanaged' 'names are case-sensitive'", f"Get-ImportClause '{im['left_unmanaged']}' '{im['reason_case']}'", 1),
+        ("Import clause invalid", "Get-ImportClause 'Left unmanaged' 'the value is not one this policy accepts'", f"Get-ImportClause '{im['left_unmanaged']}' '{im['reason_invalid_val']}'", 1),
+        ("Import clause unwritten", "Get-ImportClause 'Left unmanaged' 'no row sets that value'", f"Get-ImportClause '{im['left_unmanaged']}' '{im['reason_unwritten']}'", 1),
+        ("Import clause retired", "Get-ImportClause 'Left unmanaged' 'SlimBrave Neo no longer offers it'", f"Get-ImportClause '{im['left_unmanaged']}' '{im['reason_retired']}'", 1),
+        ("Import clause unknown", "Get-ImportClause 'Left unmanaged' 'SlimBrave Neo does not offer it'", f"Get-ImportClause '{im['left_unmanaged']}' '{im['reason_unknown']}'", 1),
+        ("Import clause other", "Get-ImportClause 'Ignored' 'it is not a SlimBrave Neo setting'", f"Get-ImportClause '{im['ignored']}' '{im['reason_not_setting']}'", 1),
+        ("Import conflict", '$tail+=" Left unmanaged, because it is mutually exclusive with another imported row: "+(($script:importConflicts | Sort-Object -Unique) -join ", ")+"."', '$tail+=" "+([string]::Format($script:zhData.ui.import_notes.reason_conflict, (($script:importConflicts | Sort-Object -Unique) -join ", ")))', 1),
+        ("Import err not cfg", '$why="not a SlimBrave config"', f'$why="{q(im["err_not_config"])}"', 1),
+        ("Import err dup case", '$why="keys differ only in letter case"', f'$why="{q(im["err_dup_case"])}"', 1),
+        ("Import err empty key", '$failWhy="a key is empty"', f'$failWhy="{q(im["err_empty_key"])}"', 1),
         ("Applied", '$lead = "Applied $written policies. Restart Brave, then check brave://policy."', '$lead = [string]::Format($script:zhData.ui.status.applied_fmt, $written)', 1),
+        ("Applied skip lists", '$lead += " Left alone because the list on disk is not the one SlimBrave writes: " +\n                 (($skippedLists.Keys | Sort-Object) -join ", ") + "."', '$lead += [string]::Format($script:zhData.ui.status.skipped_lists_fmt, (($skippedLists.Keys | Sort-Object) -join ", "))', 1),
         ("Apply fail", 'Set-Status (Join-Status ("Failed to write: " + (($failed | Sort-Object) -join ", ") + ". Applied $written policies.") $repair)', 'Set-Status (Join-Status ([string]::Format($script:zhData.ui.status.apply_failed_fmt, (($failed | Sort-Object) -join ", "), $written)) $repair)', 1),
         ("Reset done", '$note = "Reset. Only keys SlimBrave Neo manages were removed."', f'$note = "{q(ui["status"]["reset_done"])}"', 1),
+        ("Reset skip lists", '$note += " Left $($skippedLists.Count) externally-managed list policy" +\n                 $(if ($skippedLists.Count -eq 1) { "" } else { "s" }) + " alone."', '$note += [string]::Format($script:zhData.ui.status.reset_skipped_fmt, $skippedLists.Count)', 1),
         ("Repair skip", 'return " Close Brave fully and run this again to clear leaked profile prefs - Brave is running, and it would overwrite the fix on its next save."', f'return " {q(ui["status"]["repair_skipped"])}"', 1),
+        ("Repair cleaned", '$note = " Also cleaned $($repair.Removed) leaked profile pref$plural from your Brave profile."', '$note = " " + ([string]::Format($script:zhData.ui.status.repair_cleaned_fmt, $repair.Removed))', 1),
+        ("Repair failed", '$note += " Failed to clean $n profile$plural; check ownership of " + (@($repair.Failed.Keys) -join ", ") + "."', '$note += " " + ([string]::Format($script:zhData.ui.status.repair_failed_fmt, $n, (@($repair.Failed.Keys) -join ", ")))', 1),
         ("Reset body", '"Remove every policy SlimBrave Neo manages? Policies set by group policy or another tool are left alone."', f'"{q(ui["dialogs"]["confirm_reset_body"])}"', 1),
         ("Reset title", '"Confirm reset"', f'"{q(ui["dialogs"]["confirm_reset_title"])}"', 1),
         ("Unsaved", '"Staged changes have not been applied. Close and discard them?"', f'"{q(ui["dialogs"]["unsaved_body"])}"', 1),
         ("Apply admin", '"Writing machine policy needs Administrator. Relaunch elevated to apply."', f'"{q(ui["dialogs"]["not_elevated_apply"])}"', 1),
         ("Reset admin", '"Removing machine policy needs Administrator. Relaunch elevated to reset."', f'"{q(ui["dialogs"]["not_elevated_reset"])}"', 1),
+        ("Not elevated title", '"Not elevated"', f'"{q(ui["dialogs"]["not_elevated_title"])}"', 0),
+        ("Not elevated title sq", "'Not elevated'", f'"{q(ui["dialogs"]["not_elevated_title"])}"', 1),
+        ("Relaunch failed", '"Could not relaunch as Administrator: $($_.Exception.Message)`n`nApply and Reset need elevation to write machine policy."', f'"{q(ui["dialogs"]["relaunch_failed"]).replace("{0}", "$($_.Exception.Message)")}"', 1),
         ("Relaunch loop", "'SlimBrave relaunched itself to get Administrator rights, but the new window is still not elevated, so it stopped instead of relaunching again. Run it from an administrator account.'", f'"{q(ui["dialogs"]["relaunch_loop_body"])}"', 1),
         ("No path body", '"Run this from a saved .ps1 file so it can relaunch itself as Administrator."', f'"{q(ui["dialogs"]["no_path_body"])}"', 1),
         ("No path title", '"Cannot determine script path"', f'"{q(ui["dialogs"]["no_path_title"])}"', 1),
@@ -527,6 +572,7 @@ def build_py_zh(py_src: str, locale: dict[str, Any], variant: str) -> tuple[str,
 def _sb_zh_install():
     import base64 as _b64
     import json as _json
+    import re as _re
     import unicodedata as _ud
 
     _ZH = _json.loads(_b64.b64decode("{b64_payload}").decode("utf-8"))
@@ -542,6 +588,8 @@ def _sb_zh_install():
             return "1" if v else "0"
         if isinstance(v, (int, float)):
             return str(int(v)) if float(v).is_integer() else str(v)
+        if isinstance(v, (list, tuple)):
+            return _json.dumps([str(x) for x in v], separators=(",", ":"))
         return str(v)
 
     def _ch_w(ch):
@@ -550,13 +598,19 @@ def _sb_zh_install():
         return 2 if _ud.east_asian_width(ch) in ("W", "F") else 1
 
     def _wcswidth(text):
-        return sum(_ch_w(c) for c in (text or ""))
+        if not text:
+            return 0
+        if text.isascii() and text.isprintable():
+            return len(text)
+        return sum(_ch_w(c) for c in text)
 
     def _slice_w(text, max_w):
-        if max_w <= 0:
+        if max_w <= 0 or not text:
             return ""
+        if text.isascii() and text.isprintable():
+            return text[:max_w]
         out, w = [], 0
-        for ch in (text or ""):
+        for ch in text:
             cw = _ch_w(ch)
             if w + cw > max_w:
                 break
@@ -636,6 +690,7 @@ def _sb_zh_install():
         return kept
 
     # 1. Translate CATEGORIES in-place (preserving en_name / key for bilingual search)
+    _FEAT_MAP = {{}}
     for cat in g.get("CATEGORIES", []):
         cat["en_name"] = cat.get("name", "")
         cat["name"] = _CAT_MAP.get(cat["en_name"], cat["en_name"])
@@ -649,6 +704,8 @@ def _sb_zh_install():
                 feat["desc"] = tr.get("desc") or feat["desc"]
             if "choices" in feat:
                 feat["choices"] = [(_CHOICE_MAP.get(lbl, lbl), cval) for lbl, cval in feat["choices"]]
+            _FEAT_MAP[(key, _norm_val(val))] = feat
+            _FEAT_MAP[(key, None)] = feat
 
     for cname in ("CHOICES_ALLOW_ASK_BLOCK", "CHOICES_ALLOW_BLOCK", "CHOICES_ASK_BLOCK"):
         if cname in g:
@@ -673,28 +730,31 @@ def _sb_zh_install():
     if "HELP_LINES" in g:
         g["HELP_LINES"] = list(_UI["help_lines"])
 
-    # 3. Preserve en_name onto rows built by build_rows() & enable bilingual `/` filter
+    # 3. Preserve en_name/search cache onto rows built by build_rows() & enable CJK/ASCII mixed `/` filter
     _orig_build_rows = g["build_rows"]
     def _zh_build_rows(*args, **kwargs):
         rows = _orig_build_rows(*args, **kwargs)
-        fmap = {{}}
-        for cat in g.get("CATEGORIES", []):
-            for feat in cat.get("features", []):
-                fmap[(feat.get("key"), _norm_val(feat.get("value")))] = feat
-                fmap[(feat.get("key"), None)] = feat
         for row in rows:
             if row.get("type") in (g["ROW_FEATURE"], g["ROW_CHOICE"]):
-                f = fmap.get((row.get("key"), _norm_val(row.get("value")))) or fmap.get((row.get("key"), None))
-                if f:
-                    row["en_text"] = f.get("en_name", "")
+                f = _FEAT_MAP.get((row.get("key"), _norm_val(row.get("value")))) or _FEAT_MAP.get((row.get("key"), None))
+                en_name = f.get("en_name", "") if f else ""
+                row["en_text"] = en_name
+                row["_zh_hay"] = f"{{row.get('text', '')}} {{en_name}} {{row.get('key', '')}}".lower()
         return rows
     g["build_rows"] = _zh_build_rows
 
+    _RE_CJK_ASC = _re.compile(r"([\\u3400-\\u9FFF\\uF900-\\uFAFF])([a-z0-9])")
+    _RE_ASC_CJK = _re.compile(r"([a-z0-9])([\\u3400-\\u9FFF\\uF900-\\uFAFF])")
     def _zh_row_matches_filter(row, needle):
         if row["type"] not in (g["ROW_FEATURE"], g["ROW_CHOICE"]):
             return False
-        hay = f"{{row.get('text', '')}} {{row.get('en_text', '')}} {{row.get('key', '')}}".lower()
-        return needle in hay
+        hay = row.get("_zh_hay")
+        if hay is None:
+            hay = f"{{row.get('text', '')}} {{row.get('en_text', '')}} {{row.get('key', '')}}".lower()
+            row["_zh_hay"] = hay
+        norm = _RE_ASC_CJK.sub(r"\\1 \\2", _RE_CJK_ASC.sub(r"\\1 \\2", needle.strip().lower()))
+        toks = [t for t in norm.split() if t]
+        return bool(toks) and all(t in hay for t in toks)
     g["row_matches_filter"] = _zh_row_matches_filter
 
     # 4. CJK-aware wrapping & description pane
@@ -742,12 +802,30 @@ def _sb_zh_install():
         "Secure/custom DNS requires a DoH template URL.": _UI["prompts"]["doh_required"],
         "Terminal too short for the description pane.": _UI["prompts"]["term_too_short"],
         "Reset all settings? Press Enter to confirm, any key to cancel.": _UI["prompts"]["reset_confirm"],
+        "No Brave channel selected. Check at least one channel.": "未选择任何 Brave 渠道，请至少勾选一个渠道。",
+        "No valid Brave channel bundle id found.": "未找到有效的 Brave 渠道 Bundle ID。",
     }}
+    _STATUS_PATTERNS = (
+        (_re.compile(r"^Applied (\\d+) polic(?:y|ies)\\.(.*)$"), lambda m: f"已应用 {{m.group(1)}} 项策略，请重启 Brave 并在 brave://policy 中核验。{{m.group(2)}}"),
+        (_re.compile(r"^Exported (\\d+) polic(?:y|ies) to (.+?)\\.?$"), lambda m: f"已导出 {{m.group(1)}} 项策略至 {{m.group(2)}}。"),
+        (_re.compile(r"^Failed to reset: (.+)$"), lambda m: f"还原失败：{{m.group(1)}}"),
+    )
     _PROMPT_EXACT = {{
         "Filter (Esc=clear)": _UI["prompts"]["filter"],
         "Import path (Esc=cancel)": _UI["prompts"]["import_path"],
         "Export path (Esc=cancel)": _UI["prompts"]["export_path"],
     }}
+
+    def _tr_status(msg):
+        if not msg:
+            return msg
+        if msg in _STATUS_EXACT:
+            return _STATUS_EXACT[msg]
+        for pat, fn in _STATUS_PATTERNS:
+            m = pat.match(msg)
+            if m:
+                return fn(m)
+        return msg
 
     def _safe_put(stdscr, y, x, text, max_cols, attr, max_y, usable_w):
         curses = g["curses"]
@@ -771,7 +849,7 @@ def _sb_zh_install():
         max_y, max_x = stdscr.getmaxyx()
         usable_w = max_x - 1
         hz, vt, tl, tr, bl, br, ellipsis = g["box_glyphs"]()
-        status_msg = _STATUS_EXACT.get(status_msg, status_msg)
+        status_msg = _tr_status(status_msg)
         prompt_label = _PROMPT_EXACT.get(prompt_label, prompt_label)
         status = g["status_lines"](status_msg, max_x) if focus != g["FOCUS_PROMPT"] else []
         lay = g["layout"](max_y, max_x, show_desc, len(status))
@@ -908,9 +986,7 @@ def _sb_zh_install():
             prefix = f" {{prompt_label}}: "
             pw = _wcswidth(prefix)
             avail = max(1, usable_w - pw - 1)
-            # Horizontal scroll so long CJK/path inputs stay visible around the cursor
-            vis_buf = prompt_buf
-            vis_cur = prompt_cur
+            vis_buf, vis_cur = prompt_buf, prompt_cur
             while vis_cur > 0 and _wcswidth(vis_buf[:vis_cur]) >= avail:
                 vis_buf = vis_buf[1:]
                 vis_cur -= 1
@@ -944,8 +1020,8 @@ def _sb_zh_install():
         lay = g["layout"](max_y, max_x, False)
         x, w = (2, max(1, usable_w - 4)) if lay["framed"] else (0, usable_w)
         desc_line = (desc_line
-                     .replace("Apply to which Brave channels?", "应用到哪些 Brave 渠道？")
-                     .replace("Persist across reboots:", "重启后保持持久化："))
+                     .replace("Apply to which Brave channels?", "要应用到哪些 Brave 渠道？")
+                     .replace("Persist across reboots:", "重启后自动保留策略："))
         keys_line = (keys_line
                      .replace("move", "移动").replace("select", "选择")
                      .replace("quick-pick", "快捷切换").replace("toggle", "切换")
@@ -1013,6 +1089,7 @@ def _sb_zh_install():
     if "_draw_prompt_overlay" in g:
         g["_draw_prompt_overlay"] = _zh_draw_prompt_overlay
     g["_zh_wcswidth"] = _wcswidth
+    g["_zh_tr_status"] = _tr_status
 
 _sb_zh_install()
 '''
@@ -1035,6 +1112,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--locale", type=pathlib.Path, default=DEFAULT_LOCALE_PATH, help="中文词库路径")
     parser.add_argument("--out-dir", type=pathlib.Path, default=DEFAULT_DIST_DIR, help="产物输出目录")
     parser.add_argument("--check", action="store_true", help="严格审计：若有未翻译的上游新增策略返回退出码 2")
+    parser.add_argument("--strict-anchors", action="store_true", help="若有上游锚点跳过警告则返回非零退出码")
     parser.add_argument("--emit-missing", type=pathlib.Path, help="导出未翻译策略的 JSON 模板路径")
     args = parser.parse_args(argv)
 
@@ -1085,6 +1163,8 @@ def main(argv: list[str] | None = None) -> int:
         print("\n[警告] 上游结构变动导致以下非致命锚点跳过:")
         for w in all_warnings:
             print("  " + w)
+        if args.strict_anchors:
+            return 3
 
     return 2 if (args.check and missing) else 0
 
